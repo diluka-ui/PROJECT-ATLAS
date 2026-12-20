@@ -1,23 +1,47 @@
-// Device-based encrypted storage (Web Crypto + IndexedDB) + encrypted backup
+// Device-based encrypted storage (Web Crypto + IndexedDB): notes, files, encrypted backup
 const Vault = (() => {
   const enc = new TextEncoder();
   const dec = new TextDecoder();
   const ITER = 310000;
   let key = null;
-  let salt = null; // base64 salt of the unlocked vault
+  let salt = null;
   let db = null;
 
-  const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const b64 = (buf) => {
+    const bytes = new Uint8Array(buf);
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(s);
+  };
   const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
+  const readBuf = (blob) =>
+    blob.arrayBuffer
+      ? blob.arrayBuffer()
+      : new Promise((res, rej) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.onerror = () => rej(r.error);
+          r.readAsArrayBuffer(blob);
+        });
+
   function openDb(userId) {
+    if (db) { db.close(); db = null; }
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open("atlas-" + userId, 1);
+      const req = indexedDB.open("atlas-" + userId, 2);
       req.onupgradeneeded = () => {
-        req.result.createObjectStore("meta");
-        req.result.createObjectStore("notes", { keyPath: "id" });
+        const d = req.result;
+        if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta");
+        if (!d.objectStoreNames.contains("notes")) d.createObjectStore("notes", { keyPath: "id" });
+        if (!d.objectStoreNames.contains("files")) d.createObjectStore("files", { keyPath: "id" });
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const d = req.result;
+        d.onversionchange = () => d.close();
+        resolve(d);
+      };
       req.onerror = () => reject(req.error);
     });
   }
@@ -59,13 +83,27 @@ const Vault = (() => {
   const encrypt = (text) => encryptWith(key, text);
   const decrypt = (obj) => decryptWith(key, obj);
 
+  // Old notes were plain text; new notes are JSON {title, text, pinned}
+  function parseNote(text) {
+    try {
+      const o = JSON.parse(text);
+      if (o && typeof o === "object" && typeof o.text === "string") {
+        return { title: o.title || "", text: o.text, pinned: !!o.pinned };
+      }
+    } catch (e) {}
+    return { title: "", text, pinned: false };
+  }
+
   async function listNotes() {
     const rows = await tx("notes", "readonly", (s) => s.getAll());
     const out = [];
     for (const r of rows || []) {
-      try { out.push({ id: r.id, created: r.created, text: await decrypt(r) }); } catch (e) {}
+      try {
+        const body = parseNote(await decrypt(r));
+        out.push({ id: r.id, created: r.created, updated: r.updated || r.created, ...body });
+      } catch (e) {}
     }
-    return out.sort((a, b) => b.created - a.created);
+    return out.sort((a, b) => (b.pinned - a.pinned) || (b.updated - a.updated));
   }
 
   return {
@@ -107,25 +145,112 @@ const Vault = (() => {
       if (db) { db.close(); db = null; }
     },
 
-    async addNote(text) {
-      const note = { id: crypto.randomUUID(), created: Date.now(), ...(await encrypt(text)) };
-      await tx("notes", "readwrite", (s) => s.put(note));
+    // ---------- Notes ----------
+    listNotes,
+
+    async addNote({ title, text, pinned }) {
+      const now = Date.now();
+      const body = JSON.stringify({ title: title || "", text, pinned: !!pinned });
+      const rec = { id: crypto.randomUUID(), created: now, updated: now, ...(await encrypt(body)) };
+      await tx("notes", "readwrite", (s) => s.put(rec));
     },
 
-    listNotes,
+    async updateNote(id, { title, text, pinned }) {
+      const old = await tx("notes", "readonly", (s) => s.get(id));
+      if (!old) throw new Error("Note not found");
+      const body = JSON.stringify({ title: title || "", text, pinned: !!pinned });
+      const rec = { id, created: old.created, updated: Date.now(), ...(await encrypt(body)) };
+      await tx("notes", "readwrite", (s) => s.put(rec));
+    },
 
     async deleteNote(id) {
       await tx("notes", "readwrite", (s) => s.delete(id));
     },
 
-    // Returns a JSON string: only salt + ciphertext, safe to store in the cloud
+    // ---------- Files (encrypted on device) ----------
+    async addFile(file) {
+      const buf = await readBuf(file);
+      const meta = await encrypt(JSON.stringify({
+        name: file.name,
+        type: file.type || "application/octet-stream",
+        size: file.size,
+      }));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, buf);
+      const rec = { id: crypto.randomUUID(), created: Date.now(), meta, iv: b64(iv), data };
+      await tx("files", "readwrite", (s) => s.put(rec));
+    },
+
+    async listFiles() {
+      const rows = await tx("files", "readonly", (s) => s.getAll());
+      const out = [];
+      for (const r of rows || []) {
+        try {
+          const m = JSON.parse(await decrypt(r.meta));
+          out.push({ id: r.id, created: r.created, name: m.name, type: m.type, size: m.size });
+        } catch (e) {}
+      }
+      return out.sort((a, b) => b.created - a.created);
+    },
+
+    async readFile(id) {
+      const r = await tx("files", "readonly", (s) => s.get(id));
+      if (!r) throw new Error("File not found");
+      const m = JSON.parse(await decrypt(r.meta));
+      const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(r.iv) }, key, r.data);
+      return { name: m.name, blob: new Blob([plain], { type: m.type }) };
+    },
+
+    async deleteFile(id) {
+      await tx("files", "readwrite", (s) => s.delete(id));
+    },
+
+    // JSON string (ciphertext + salt only), safe to store in the cloud
+    async exportFile(id) {
+      const r = await tx("files", "readonly", (s) => s.get(id));
+      if (!r) throw new Error("File not found");
+      return JSON.stringify({
+        v: 1, salt, id: r.id, created: r.created,
+        meta: r.meta, iv: r.iv, data: b64(r.data),
+      });
+    },
+
+    // Returns true if added, false if it already exists on this device
+    async importFile(jsonString, password, cache) {
+      let rec;
+      try { rec = JSON.parse(jsonString); } catch (e) { throw new Error("Backup is corrupted"); }
+      if (!rec || rec.v !== 1 || !rec.salt) throw new Error("Unknown backup format");
+      cache = cache || {};
+      if (!cache[rec.salt]) cache[rec.salt] = await deriveKey(password, unb64(rec.salt));
+      const k = cache[rec.salt];
+
+      let metaText, plain;
+      try {
+        metaText = await decryptWith(k, rec.meta);
+        plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(rec.iv) }, k, unb64(rec.data));
+      } catch (e) {
+        throw new Error("Wrong password for this backup");
+      }
+
+      const exists = await tx("files", "readonly", (s) => s.get(rec.id));
+      if (exists) return false;
+
+      const meta = await encrypt(metaText);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
+      await tx("files", "readwrite", (s) =>
+        s.put({ id: rec.id, created: rec.created, meta, iv: b64(iv), data })
+      );
+      return true;
+    },
+
+    // ---------- Notes backup ----------
     async exportBackup() {
       const notes = await listNotes();
       const payload = await encrypt(JSON.stringify(notes));
       return JSON.stringify({ v: 1, salt, iv: payload.iv, data: payload.data });
     },
 
-    // Decrypts a backup with the password used when it was created and merges notes
     async importBackup(blobString, password) {
       let blob;
       try { blob = JSON.parse(blobString); } catch (e) { throw new Error("Backup is corrupted"); }
@@ -143,7 +268,13 @@ const Vault = (() => {
       let added = 0;
       for (const n of notes) {
         if (existing.has(n.id)) continue;
-        const rec = { id: n.id, created: n.created, ...(await encrypt(n.text)) };
+        const body = JSON.stringify({ title: n.title || "", text: n.text || "", pinned: !!n.pinned });
+        const rec = {
+          id: n.id,
+          created: n.created,
+          updated: n.updated || n.created,
+          ...(await encrypt(body)),
+        };
         await tx("notes", "readwrite", (s) => s.put(rec));
         added++;
       }

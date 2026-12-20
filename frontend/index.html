@@ -1,10 +1,16 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0a0a">
   <title>PROJECT-ATLAS</title>
+  <script>
+    try {
+      var th = localStorage.getItem("atlas-theme");
+      if (th) document.documentElement.setAttribute("data-theme", th);
+    } catch (e) {}
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -15,25 +21,30 @@
   <section id="auth-view" class="auth-wrap">
     <main class="card">
       <h1>PROJECT<span>-ATLAS</span></h1>
-      <p class="tagline">Your secure digital ecosystem</p>
+      <p class="tagline" data-i18n="appTagline"></p>
 
       <div class="tabs">
-        <button class="tab active" data-tab="login">Login</button>
-        <button class="tab" data-tab="register">Register</button>
+        <button class="tab active" data-tab="login" data-i18n="login"></button>
+        <button class="tab" data-tab="register" data-i18n="register"></button>
       </div>
 
       <form id="login-form" class="form">
-        <input id="login-email" type="email" placeholder="Email" required>
-        <input id="login-password" type="password" placeholder="Password" required>
-        <button type="submit" class="btn">Login</button>
+        <input id="login-email" type="email" data-i18n-ph="email" required>
+        <input id="login-password" type="password" data-i18n-ph="password" required>
+        <button type="submit" class="btn" data-i18n="login"></button>
       </form>
 
       <form id="register-form" class="form hidden">
-        <input id="reg-name" type="text" placeholder="Full name" required>
-        <input id="reg-email" type="email" placeholder="Email" required>
-        <input id="reg-password" type="password" placeholder="Password (min 8)" minlength="8" required>
-        <button type="submit" class="btn">Create account</button>
+        <input id="reg-name" type="text" data-i18n-ph="fullName" required>
+        <input id="reg-email" type="email" data-i18n-ph="email" required>
+        <input id="reg-password" type="password" data-i18n-ph="passwordMin" minlength="8" required>
+        <button type="submit" class="btn" data-i18n="createAccount"></button>
       </form>
+
+      <div class="tools">
+        <button type="button" class="ghost small" data-action="theme"></button>
+        <button type="button" class="ghost small" data-action="lang"></button>
+      </div>
     </main>
   </section>
 
@@ -46,25 +57,29 @@
     <!-- HOME -->
     <div id="page-home" class="page">
       <div class="card">
-        <p class="hello">Welcome back,</p>
+        <p class="hello" data-i18n="welcomeBack"></p>
         <p class="big" id="home-name"></p>
         <p class="muted" id="home-email"></p>
       </div>
 
       <div class="stats">
         <div class="stat">
-          <span class="stat-label">Vault</span>
-          <span class="stat-value" id="stat-vault">Locked</span>
+          <span class="stat-label" data-i18n="vault"></span>
+          <span class="stat-value" id="stat-vault"></span>
         </div>
         <div class="stat">
-          <span class="stat-label">Notes</span>
+          <span class="stat-label" data-i18n="notes"></span>
           <span class="stat-value" id="stat-notes">-</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label" data-i18n="files"></span>
+          <span class="stat-value" id="stat-files">-</span>
         </div>
       </div>
 
       <div class="card">
-        <p class="muted">Your notes are encrypted on this device. Only you hold the vault password.</p>
-        <button id="go-notes" class="btn">Open Notes</button>
+        <p class="muted" data-i18n="homeInfo"></p>
+        <button id="go-notes" class="btn" data-i18n="openNotes"></button>
       </div>
     </div>
 
@@ -73,25 +88,52 @@
       <div class="card">
         <div id="vault-lock" class="form">
           <p class="tagline" id="vault-msg"></p>
-          <input id="vault-pass" type="password" placeholder="Vault password" minlength="8">
-          <button id="vault-btn" class="btn">Unlock vault</button>
+          <input id="vault-pass" type="password" data-i18n-ph="vaultPassword" minlength="8">
+          <button id="vault-btn" class="btn"></button>
         </div>
 
         <div id="vault-open" class="hidden">
           <form id="note-form" class="form">
-            <textarea id="note-text" placeholder="Private note (encrypted on this device)" rows="3" required></textarea>
-            <button type="submit" class="btn">Save note</button>
+            <input id="note-title" type="text" data-i18n-ph="noteTitle" maxlength="120">
+            <textarea id="note-text" data-i18n-ph="noteText" rows="3" required></textarea>
+            <button id="note-save" type="submit" class="btn"></button>
+            <button id="note-cancel" type="button" class="ghost hidden" data-i18n="cancel"></button>
           </form>
+
+          <input id="note-search" type="search" class="search" data-i18n-ph="search">
           <ul id="notes" class="notes"></ul>
 
           <div class="backup-box">
-            <p class="tagline">Optional encrypted cloud backup</p>
-            <button id="backup-btn" class="ghost" type="button">Backup to cloud</button>
-            <input id="restore-pass" type="password" placeholder="Vault password used for the backup">
-            <button id="restore-btn" class="ghost" type="button">Restore from cloud</button>
+            <p class="tagline" data-i18n="backupTitle"></p>
+            <button id="backup-btn" class="ghost" type="button" data-i18n="backupNotes"></button>
+            <input id="restore-pass" type="password" data-i18n-ph="restorePass">
+            <button id="restore-btn" class="ghost" type="button" data-i18n="restoreNotes"></button>
           </div>
 
-          <button id="lock-btn" class="ghost" type="button">Lock vault</button>
+          <button id="lock-btn" class="ghost" type="button" data-i18n="lockVault"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILES -->
+    <div id="page-files" class="page hidden">
+      <div id="files-locked" class="card">
+        <p class="muted center" data-i18n="unlockFirst"></p>
+        <button id="go-notes-2" class="btn" type="button" data-i18n="goNotes"></button>
+      </div>
+
+      <div id="files-open" class="card hidden">
+        <button id="pick-file" class="btn" type="button" data-i18n="addFile"></button>
+        <input id="file-input" type="file" multiple class="hidden">
+        <p class="muted center file-hint" data-i18n="fileHint"></p>
+
+        <ul id="files" class="notes"></ul>
+
+        <div class="backup-box">
+          <p class="tagline" data-i18n="backupTitle"></p>
+          <button id="files-backup-btn" class="ghost" type="button" data-i18n="backupFiles"></button>
+          <input id="files-restore-pass" type="password" data-i18n-ph="restorePass">
+          <button id="files-restore-btn" class="ghost" type="button" data-i18n="restoreFiles"></button>
         </div>
       </div>
     </div>
@@ -103,29 +145,41 @@
         <p class="muted center" id="profile-email"></p>
 
         <form id="profile-form" class="form">
-          <label class="label" for="profile-name">Full name</label>
+          <label class="label" for="profile-name" data-i18n="fullName"></label>
           <input id="profile-name" type="text" required>
-          <button type="submit" class="btn">Save name</button>
+          <button type="submit" class="btn" data-i18n="saveName"></button>
         </form>
       </div>
 
       <div class="card">
-        <button id="logout-btn" class="ghost danger" type="button">Logout</button>
+        <p class="label" data-i18n="settings"></p>
+        <div class="tools">
+          <button type="button" class="ghost small" data-action="theme"></button>
+          <button type="button" class="ghost small" data-action="lang"></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <button id="logout-btn" class="ghost danger" type="button" data-i18n="logout"></button>
       </div>
     </div>
 
     <nav class="bottom-nav">
       <button class="nav-btn active" data-page="home">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
-        Home
+        <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+        <span data-i18n="home"></span>
       </button>
       <button class="nav-btn" data-page="notes">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
-        Notes
+        <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+        <span data-i18n="notes"></span>
+      </button>
+      <button class="nav-btn" data-page="files">
+        <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span data-i18n="files"></span>
       </button>
       <button class="nav-btn" data-page="profile">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-        Profile
+        <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span data-i18n="profile"></span>
       </button>
     </nav>
   </section>

@@ -1,13 +1,129 @@
 const SUPABASE_URL = "https://xhylsqklstulpyjffeod.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0JULiVNL3jNJ6zJi6i7DgQ_3iieOtEL";
+const BUCKET = "vault-files";
+const MAX_FILE = 5 * 1024 * 1024; // 5 MB
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 const $ = (id) => document.getElementById(id);
 
+// ---------- Translations ----------
+const I18N = {
+  en: {
+    appTagline: "Your secure digital ecosystem",
+    login: "Login", register: "Register",
+    email: "Email", password: "Password", passwordMin: "Password (min 8)",
+    fullName: "Full name", createAccount: "Create account",
+    welcomeBack: "Welcome back,",
+    vault: "Vault", notes: "Notes", files: "Files",
+    locked: "Locked", unlocked: "Unlocked",
+    homeInfo: "Your notes and files are encrypted on this device. Only you hold the vault password.",
+    openNotes: "Open Notes", home: "Home", profile: "Profile",
+    vaultPassword: "Vault password", unlockVault: "Unlock vault", createVault: "Create vault",
+    vaultEnter: "Enter your vault password.",
+    vaultCreateMsg: "Create a vault password (min 8). If you forget it, your data cannot be recovered.",
+    vaultUnsupported: "This browser does not support secure device storage.",
+    lockVault: "Lock vault",
+    noteTitle: "Title (optional)", noteText: "Private note (encrypted on this device)",
+    saveNote: "Save note", updateNote: "Update note", cancel: "Cancel",
+    search: "Search notes...", noNotes: "No notes yet.", noMatch: "No matching notes.",
+    pin: "Pin", unpin: "Unpin", edit: "Edit", delete: "Delete",
+    backupTitle: "Optional encrypted cloud backup",
+    backupNotes: "Backup notes to cloud", restoreNotes: "Restore notes from cloud",
+    restorePass: "Vault password used for the backup",
+    addFile: "Add encrypted file",
+    fileHint: "Max 5 MB per file. Encrypted on this device before saving.",
+    unlockFirst: "Unlock your vault in the Notes tab first.", goNotes: "Go to Notes",
+    noFiles: "No files yet.", download: "Download",
+    backupFiles: "Backup files to cloud", restoreFiles: "Restore files from cloud",
+    settings: "Settings", lightMode: "Light mode", darkMode: "Dark mode",
+    saveName: "Save name", logout: "Logout",
+    creating: "Creating account...",
+    accountCreated: "Account created. Check your email to confirm, then login.",
+    loggingIn: "Logging in...", nameEmpty: "Name cannot be empty.",
+    saving: "Saving...", nameUpdated: "Name updated.", couldNotSave: "Could not save: ",
+    vaultPassShort: "Vault password must be at least 8 characters.",
+    noteUpdated: "Note updated.",
+    backingUp: "Backing up...", backupSaved: "Backup saved (encrypted).", backupFailed: "Backup failed: ",
+    enterBackupPass: "Enter the vault password used for the backup.",
+    restoring: "Restoring...", noBackup: "No backup found.",
+    restored: "Restored. New notes added: {n}", restoreFailed: "Restore failed: ",
+    fileTooBig: "File is larger than 5 MB: ", fileAdded: "File encrypted and saved.",
+    filesBackingUp: "Backing up files...", filesBackedUp: "Files backed up: {n}",
+    filesRestored: "Files restored: {n}", noFilesLocal: "No files to back up.",
+    wrongVault: "Wrong vault password.", wrongBackupPass: "Wrong password for this backup.",
+    deleteConfirm: "Delete this item?",
+  },
+  si: {
+    appTagline: "ඔබේ ආරක්ෂිත ඩිජිටල් පද්ධතිය",
+    login: "ඇතුල් වන්න", register: "ලියාපදිංචි වන්න",
+    email: "ඊමේල්", password: "මුරපදය", passwordMin: "මුරපදය (අවම 8)",
+    fullName: "සම්පූර්ණ නම", createAccount: "ගිණුම සාදන්න",
+    welcomeBack: "නැවත සාදරයෙන් පිළිගනිමු,",
+    vault: "ගබඩාව", notes: "සටහන්", files: "ගොනු",
+    locked: "අගුළු දමා ඇත", unlocked: "විවෘතයි",
+    homeInfo: "ඔබේ සටහන් සහ ගොනු මෙම උපාංගයේම සංකේතනය කර ඇත. ගබඩා මුරපදය ඇත්තේ ඔබ සතුව පමණි.",
+    openNotes: "සටහන් විවෘත කරන්න", home: "මුල් පිටුව", profile: "පැතිකඩ",
+    vaultPassword: "ගබඩා මුරපදය", unlockVault: "ගබඩාව විවෘත කරන්න", createVault: "ගබඩාව සාදන්න",
+    vaultEnter: "ඔබේ ගබඩා මුරපදය ඇතුළත් කරන්න.",
+    vaultCreateMsg: "ගබඩා මුරපදයක් සාදන්න (අවම 8). එය අමතක වුවහොත් දත්ත ප්‍රතිසාධනය කළ නොහැක.",
+    vaultUnsupported: "මෙම බ්‍රවුසරය ආරක්ෂිත උපාංග ගබඩාවට සහාය නොදක්වයි.",
+    lockVault: "ගබඩාව අගුළු දමන්න",
+    noteTitle: "මාතෘකාව (විකල්ප)", noteText: "පෞද්ගලික සටහන (මෙම උපාංගයේ සංකේතනය කෙරේ)",
+    saveNote: "සටහන සුරකින්න", updateNote: "සටහන යාවත්කාලීන කරන්න", cancel: "අවලංගු කරන්න",
+    search: "සටහන් සොයන්න...", noNotes: "තවම සටහන් නැත.", noMatch: "ගැලපෙන සටහන් නැත.",
+    pin: "ඇමිණීම", unpin: "ඇමිණීම ඉවත් කරන්න", edit: "සංස්කරණය", delete: "මකන්න",
+    backupTitle: "විකල්ප සංකේතිත වලාකුළු උපස්ථය",
+    backupNotes: "සටහන් වලාකුළට උපස්ථ කරන්න", restoreNotes: "වලාකුළෙන් සටහන් ප්‍රතිසාධනය",
+    restorePass: "උපස්ථයට භාවිත කළ ගබඩා මුරපදය",
+    addFile: "සංකේතිත ගොනුවක් එක් කරන්න",
+    fileHint: "ගොනුවකට උපරිම 5 MB. සුරැකීමට පෙර මෙම උපාංගයේ සංකේතනය කෙරේ.",
+    unlockFirst: "පළමුව සටහන් ටැබයේ ගබඩාව විවෘත කරන්න.", goNotes: "සටහන් වෙත යන්න",
+    noFiles: "තවම ගොනු නැත.", download: "බාගන්න",
+    backupFiles: "ගොනු වලාකුළට උපස්ථ කරන්න", restoreFiles: "වලාකුළෙන් ගොනු ප්‍රතිසාධනය",
+    settings: "සැකසුම්", lightMode: "ලා තේමාව", darkMode: "අඳුරු තේමාව",
+    saveName: "නම සුරකින්න", logout: "ඉවත් වන්න",
+    creating: "ගිණුම සාදමින්...",
+    accountCreated: "ගිණුම සාදා ඇත. තහවුරු කිරීමට ඊමේල් පරීක්ෂා කර, පසුව ඇතුල් වන්න.",
+    loggingIn: "ඇතුල් වෙමින්...", nameEmpty: "නම හිස් විය නොහැක.",
+    saving: "සුරකිමින්...", nameUpdated: "නම යාවත්කාලීන කළා.", couldNotSave: "සුරැකීමට නොහැකි විය: ",
+    vaultPassShort: "ගබඩා මුරපදය අවම අකුරු 8ක් විය යුතුය.",
+    noteUpdated: "සටහන යාවත්කාලීන කළා.",
+    backingUp: "උපස්ථ කරමින්...", backupSaved: "උපස්ථය සුරැකිණි (සංකේතිතයි).", backupFailed: "උපස්ථය අසාර්ථකයි: ",
+    enterBackupPass: "උපස්ථයට භාවිත කළ ගබඩා මුරපදය ඇතුළත් කරන්න.",
+    restoring: "ප්‍රතිසාධනය කරමින්...", noBackup: "උපස්ථයක් හමු නොවීය.",
+    restored: "ප්‍රතිසාධනය කළා. එක් කළ සටහන්: {n}", restoreFailed: "ප්‍රතිසාධනය අසාර්ථකයි: ",
+    fileTooBig: "ගොනුව 5 MB ට වැඩියි: ", fileAdded: "ගොනුව සංකේතනය කර සුරැකිණි.",
+    filesBackingUp: "ගොනු උපස්ථ කරමින්...", filesBackedUp: "උපස්ථ කළ ගොනු: {n}",
+    filesRestored: "ප්‍රතිසාධනය කළ ගොනු: {n}", noFilesLocal: "උපස්ථ කිරීමට ගොනු නැත.",
+    wrongVault: "ගබඩා මුරපදය වැරදියි.", wrongBackupPass: "මෙම උපස්ථයට මුරපදය වැරදියි.",
+    deleteConfirm: "මෙය මකන්නද?",
+  },
+};
+
+// ---------- State ----------
+let lang = "en";
+let theme = "dark";
 let currentUser = null;
-let currentName = "";
 let noticeTimer = null;
+let editingId = null;
+let notesCache = [];
+const counts = { notes: null, files: null };
+
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+function t(key, vars) {
+  let s = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  if (vars) Object.keys(vars).forEach((k) => { s = s.replace("{" + k + "}", vars[k]); });
+  return s;
+}
+
+function errText(e) {
+  const m = (e && e.message) || String(e);
+  if (m === "Wrong vault password") return t("wrongVault");
+  if (m === "Wrong password for this backup") return t("wrongBackupPass");
+  return m;
+}
 
 function notice(msg) {
   $("notice").textContent = msg || "";
@@ -15,10 +131,50 @@ function notice(msg) {
   if (msg) noticeTimer = setTimeout(() => { $("notice").textContent = ""; }, 5000);
 }
 
-// ---------- Auth tabs ----------
+// ---------- Theme & language ----------
+function updateToolLabels() {
+  document.querySelectorAll('[data-action="theme"]').forEach((b) => {
+    b.textContent = theme === "dark" ? t("lightMode") : t("darkMode");
+  });
+  document.querySelectorAll('[data-action="lang"]').forEach((b) => {
+    b.textContent = lang === "en" ? "\u0DC3\u0DD2\u0D82\u0DC4\u0DBD" : "English";
+  });
+}
+
+function applyTheme(th) {
+  theme = th;
+  document.documentElement.setAttribute("data-theme", th);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", th === "dark" ? "#0a0a0a" : "#faf6ea");
+  store("atlas-theme", th);
+  updateToolLabels();
+}
+
+function applyI18n() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+  updateToolLabels();
+  setNoteFormMode();
+  updateHome();
+}
+
+document.querySelectorAll('[data-action="theme"]').forEach((b) => {
+  b.addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark"));
+});
+document.querySelectorAll('[data-action="lang"]').forEach((b) => {
+  b.addEventListener("click", async () => {
+    lang = lang === "en" ? "si" : "en";
+    store("atlas-lang", lang);
+    applyI18n();
+    if (currentUser) await refreshVaultUI();
+  });
+});
+
+// ---------- Auth ----------
 document.querySelectorAll(".tab[data-tab]").forEach((tab) => {
   tab.addEventListener("click", () => {
-    document.querySelectorAll(".tab[data-tab]").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".tab[data-tab]").forEach((x) => x.classList.remove("active"));
     tab.classList.add("active");
     const isLogin = tab.dataset.tab === "login";
     $("login-form").classList.toggle("hidden", !isLogin);
@@ -29,20 +185,20 @@ document.querySelectorAll(".tab[data-tab]").forEach((tab) => {
 
 $("register-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  notice("Creating account...");
+  notice(t("creating"));
   const { error } = await sb.auth.signUp({
     email: $("reg-email").value.trim(),
     password: $("reg-password").value,
     options: { data: { full_name: $("reg-name").value.trim() } },
   });
   if (error) return notice(error.message);
-  notice("Account created. Check your email to confirm, then login.");
+  notice(t("accountCreated"));
   e.target.reset();
 });
 
 $("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  notice("Logging in...");
+  notice(t("loggingIn"));
   const { error } = await sb.auth.signInWithPassword({
     email: $("login-email").value.trim(),
     password: $("login-password").value,
@@ -58,7 +214,7 @@ $("logout-btn").addEventListener("click", async () => {
 
 // ---------- Navigation ----------
 function showPage(name) {
-  ["home", "notes", "profile"].forEach((p) => {
+  ["home", "notes", "files", "profile"].forEach((p) => {
     $("page-" + p).classList.toggle("hidden", p !== name);
   });
   document.querySelectorAll(".nav-btn").forEach((b) => {
@@ -70,13 +226,20 @@ document.querySelectorAll(".nav-btn").forEach((b) => {
   b.addEventListener("click", () => showPage(b.dataset.page));
 });
 $("go-notes").addEventListener("click", () => showPage("notes"));
+$("go-notes-2").addEventListener("click", () => showPage("notes"));
 
 // ---------- Views ----------
 function setName(name) {
-  currentName = name;
   $("home-name").textContent = name;
   $("profile-name").value = name;
   $("avatar").textContent = (name || "?").trim().charAt(0).toUpperCase();
+}
+
+function updateHome() {
+  const unlocked = Vault.isUnlocked();
+  $("stat-vault").textContent = unlocked ? t("unlocked") : t("locked");
+  $("stat-notes").textContent = unlocked && counts.notes !== null ? String(counts.notes) : "-";
+  $("stat-files").textContent = unlocked && counts.files !== null ? String(counts.files) : "-";
 }
 
 async function showView(session) {
@@ -87,7 +250,11 @@ async function showView(session) {
   if (!loggedIn) {
     Vault.lock();
     currentUser = null;
-    updateHome(false, null);
+    notesCache = [];
+    counts.notes = null;
+    counts.files = null;
+    resetNoteForm();
+    updateHome();
     return;
   }
 
@@ -107,102 +274,328 @@ async function showView(session) {
   await refreshVaultUI();
 }
 
-function updateHome(unlocked, count) {
-  $("stat-vault").textContent = unlocked ? "Unlocked" : "Locked";
-  $("stat-notes").textContent = unlocked && count !== null ? String(count) : "-";
-}
-
 // ---------- Profile ----------
 $("profile-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (!currentUser) return;
   const name = $("profile-name").value.trim();
-  if (!name) return notice("Name cannot be empty.");
-  notice("Saving...");
-  const { error } = await sb
-    .from("profiles")
-    .update({ full_name: name })
-    .eq("id", currentUser.id);
-  if (error) return notice("Could not save: " + error.message);
+  if (!name) return notice(t("nameEmpty"));
+  notice(t("saving"));
+  const { error } = await sb.from("profiles").update({ full_name: name }).eq("id", currentUser.id);
+  if (error) return notice(t("couldNotSave") + error.message);
   setName(name);
-  notice("Name updated.");
+  notice(t("nameUpdated"));
 });
+
+// ---------- Icons ----------
+const SVG_OPEN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="';
+const SVG_MID = '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">';
+const ICONS = {
+  star: (filled) => SVG_OPEN + (filled ? "currentColor" : "none") + SVG_MID +
+    '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  edit: SVG_OPEN + "none" + SVG_MID + '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+  trash: SVG_OPEN + "none" + SVG_MID + '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>',
+  download: SVG_OPEN + "none" + SVG_MID + '<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>',
+};
+
+function iconBtn(svg, label, cls, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "icon-btn" + (cls ? " " + cls : "");
+  b.innerHTML = svg; // static markup defined above, no user data
+  b.title = label;
+  b.setAttribute("aria-label", label);
+  b.addEventListener("click", onClick);
+  return b;
+}
 
 // ---------- Vault UI ----------
 async function refreshVaultUI() {
+  if (!currentUser) return;
   if (!Vault.isSupported()) {
-    $("vault-msg").textContent = "This browser does not support secure device storage.";
+    $("vault-msg").textContent = t("vaultUnsupported");
     $("vault-btn").disabled = true;
     return;
   }
   const unlocked = Vault.isUnlocked();
   $("vault-lock").classList.toggle("hidden", unlocked);
   $("vault-open").classList.toggle("hidden", !unlocked);
-  if (unlocked) return renderNotes();
+  $("files-locked").classList.toggle("hidden", unlocked);
+  $("files-open").classList.toggle("hidden", !unlocked);
 
-  updateHome(false, null);
+  if (unlocked) {
+    await renderNotes();
+    await renderFiles();
+    return;
+  }
+  updateHome();
   const exists = await Vault.hasVault(currentUser.id);
-  $("vault-btn").textContent = exists ? "Unlock vault" : "Create vault";
-  $("vault-msg").textContent = exists
-    ? "Enter your vault password."
-    : "Create a vault password (min 8). If you forget it, your notes cannot be recovered.";
-}
-
-async function renderNotes() {
-  const list = $("notes");
-  list.innerHTML = "";
-  const notes = await Vault.listNotes();
-  updateHome(true, notes.length);
-  notes.forEach((n) => {
-    const li = document.createElement("li");
-    const span = document.createElement("span");
-    span.textContent = n.text;
-    const del = document.createElement("button");
-    del.textContent = "\u2715";
-    del.addEventListener("click", async () => {
-      await Vault.deleteNote(n.id);
-      renderNotes();
-    });
-    li.append(span, del);
-    list.appendChild(li);
-  });
+  $("vault-btn").textContent = exists ? t("unlockVault") : t("createVault");
+  $("vault-msg").textContent = exists ? t("vaultEnter") : t("vaultCreateMsg");
 }
 
 $("vault-btn").addEventListener("click", async () => {
   const pass = $("vault-pass").value;
-  if (pass.length < 8) return notice("Vault password must be at least 8 characters.");
+  if (pass.length < 8) return notice(t("vaultPassShort"));
   try {
     const exists = await Vault.hasVault(currentUser.id);
     if (exists) await Vault.unlock(currentUser.id, pass);
     else await Vault.create(currentUser.id, pass);
     $("vault-pass").value = "";
     notice("");
-    refreshVaultUI();
+    await refreshVaultUI();
   } catch (e) {
-    notice(e.message);
+    notice(errText(e));
   }
 });
 
+$("lock-btn").addEventListener("click", async () => {
+  Vault.lock();
+  notesCache = [];
+  counts.notes = null;
+  counts.files = null;
+  resetNoteForm();
+  await refreshVaultUI();
+});
+
+// ---------- Notes ----------
+function setNoteFormMode() {
+  $("note-save").textContent = editingId ? t("updateNote") : t("saveNote");
+  $("note-cancel").classList.toggle("hidden", !editingId);
+}
+
+function resetNoteForm() {
+  editingId = null;
+  $("note-title").value = "";
+  $("note-text").value = "";
+  setNoteFormMode();
+}
+
+async function renderNotes() {
+  notesCache = await Vault.listNotes();
+  counts.notes = notesCache.length;
+  updateHome();
+  drawNotes();
+}
+
+function drawNotes() {
+  const q = $("note-search").value.trim().toLowerCase();
+  const list = $("notes");
+  list.innerHTML = "";
+  const shown = notesCache.filter((n) => !q || (n.title + " " + n.text).toLowerCase().includes(q));
+
+  if (!shown.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = t(notesCache.length ? "noMatch" : "noNotes");
+    list.appendChild(li);
+    return;
+  }
+
+  shown.forEach((n) => {
+    const li = document.createElement("li");
+    const main = document.createElement("div");
+    main.className = "item-main";
+    if (n.title) {
+      const ti = document.createElement("div");
+      ti.className = "item-title";
+      ti.textContent = n.title;
+      main.appendChild(ti);
+    }
+    const tx = document.createElement("div");
+    tx.className = "item-text";
+    tx.textContent = n.text;
+    main.appendChild(tx);
+    const sub = document.createElement("div");
+    sub.className = "item-sub";
+    sub.textContent = new Date(n.updated).toLocaleString();
+    main.appendChild(sub);
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+    actions.append(
+      iconBtn(ICONS.star(n.pinned), t(n.pinned ? "unpin" : "pin"), n.pinned ? "on" : "", async () => {
+        try {
+          await Vault.updateNote(n.id, { title: n.title, text: n.text, pinned: !n.pinned });
+          await renderNotes();
+        } catch (e) { notice(errText(e)); }
+      }),
+      iconBtn(ICONS.edit, t("edit"), "", () => {
+        editingId = n.id;
+        $("note-title").value = n.title;
+        $("note-text").value = n.text;
+        setNoteFormMode();
+        $("note-form").scrollIntoView({ behavior: "smooth", block: "center" });
+      }),
+      iconBtn(ICONS.trash, t("delete"), "del", async () => {
+        if (!confirm(t("deleteConfirm"))) return;
+        await Vault.deleteNote(n.id);
+        if (editingId === n.id) resetNoteForm();
+        await renderNotes();
+      })
+    );
+    li.append(main, actions);
+    list.appendChild(li);
+  });
+}
+
 $("note-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  await Vault.addNote($("note-text").value);
-  $("note-text").value = "";
-  renderNotes();
+  const title = $("note-title").value.trim();
+  const text = $("note-text").value;
+  try {
+    if (editingId) {
+      const old = notesCache.find((n) => n.id === editingId);
+      await Vault.updateNote(editingId, { title, text, pinned: old ? old.pinned : false });
+      notice(t("noteUpdated"));
+    } else {
+      await Vault.addNote({ title, text, pinned: false });
+    }
+    resetNoteForm();
+    await renderNotes();
+  } catch (err) {
+    notice(errText(err));
+  }
+});
+$("note-cancel").addEventListener("click", resetNoteForm);
+$("note-search").addEventListener("input", drawNotes);
+
+// ---------- Files ----------
+function fmtSize(n) {
+  if (n < 1024) return n + " B";
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+  return (n / 1024 / 1024).toFixed(2) + " MB";
+}
+
+async function renderFiles() {
+  const files = await Vault.listFiles();
+  counts.files = files.length;
+  updateHome();
+  const list = $("files");
+  list.innerHTML = "";
+
+  if (!files.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = t("noFiles");
+    list.appendChild(li);
+    return;
+  }
+
+  files.forEach((f) => {
+    const li = document.createElement("li");
+    const main = document.createElement("div");
+    main.className = "item-main";
+    const name = document.createElement("div");
+    name.className = "item-title";
+    name.textContent = f.name;
+    const sub = document.createElement("div");
+    sub.className = "item-sub";
+    sub.textContent = fmtSize(f.size) + " \u00B7 " + new Date(f.created).toLocaleDateString();
+    main.append(name, sub);
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+    actions.append(
+      iconBtn(ICONS.download, t("download"), "", async () => {
+        try {
+          const file = await Vault.readFile(f.id);
+          const url = URL.createObjectURL(file.blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = file.name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+        } catch (e) { notice(errText(e)); }
+      }),
+      iconBtn(ICONS.trash, t("delete"), "del", async () => {
+        if (!confirm(t("deleteConfirm"))) return;
+        await Vault.deleteFile(f.id);
+        await renderFiles();
+      })
+    );
+    li.append(main, actions);
+    list.appendChild(li);
+  });
+}
+
+$("pick-file").addEventListener("click", () => $("file-input").click());
+$("file-input").addEventListener("change", async (e) => {
+  const picked = Array.from(e.target.files || []);
+  for (const file of picked) {
+    if (file.size > MAX_FILE) { notice(t("fileTooBig") + file.name); continue; }
+    try {
+      await Vault.addFile(file);
+      notice(t("fileAdded"));
+    } catch (err) { notice(errText(err)); }
+  }
+  e.target.value = "";
+  await renderFiles();
 });
 
-$("lock-btn").addEventListener("click", () => {
-  Vault.lock();
-  refreshVaultUI();
+function readText(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsText(blob);
+  });
+}
+
+$("files-backup-btn").addEventListener("click", async () => {
+  if (!currentUser || !Vault.isUnlocked()) return;
+  try {
+    const files = await Vault.listFiles();
+    if (!files.length) return notice(t("noFilesLocal"));
+    notice(t("filesBackingUp"));
+    let n = 0;
+    for (const f of files) {
+      const json = await Vault.exportFile(f.id);
+      const blob = new Blob([json], { type: "application/json" });
+      const { error } = await sb.storage
+        .from(BUCKET)
+        .upload(currentUser.id + "/" + f.id + ".json", blob, { upsert: true, contentType: "application/json" });
+      if (error) throw error;
+      n++;
+    }
+    notice(t("filesBackedUp", { n }));
+  } catch (e) {
+    notice(t("backupFailed") + errText(e));
+  }
 });
 
-sb.auth.onAuthStateChange((_event, session) => {
-  setTimeout(() => showView(session), 0);
+$("files-restore-btn").addEventListener("click", async () => {
+  if (!currentUser || !Vault.isUnlocked()) return;
+  const pass = $("files-restore-pass").value;
+  if (!pass) return notice(t("enterBackupPass"));
+  notice(t("restoring"));
+  try {
+    const { data: items, error } = await sb.storage.from(BUCKET).list(currentUser.id, { limit: 1000 });
+    if (error) throw error;
+    const objs = (items || []).filter((i) => i.name && i.name.endsWith(".json"));
+    if (!objs.length) return notice(t("noBackup"));
+
+    const cache = {};
+    let added = 0;
+    for (const o of objs) {
+      const { data: blob, error: e2 } = await sb.storage.from(BUCKET).download(currentUser.id + "/" + o.name);
+      if (e2) throw e2;
+      if (await Vault.importFile(await readText(blob), pass, cache)) added++;
+    }
+    $("files-restore-pass").value = "";
+    await renderFiles();
+    notice(t("filesRestored", { n: added }));
+  } catch (e) {
+    notice(t("restoreFailed") + errText(e));
+  }
 });
 
-// ---------- Optional encrypted cloud backup ----------
+// ---------- Notes cloud backup ----------
 $("backup-btn").addEventListener("click", async () => {
   if (!currentUser || !Vault.isUnlocked()) return;
-  notice("Backing up...");
+  notice(t("backingUp"));
   try {
     const blob = await Vault.exportBackup();
     const { data, error } = await sb
@@ -216,24 +609,20 @@ $("backup-btn").addEventListener("click", async () => {
       .single();
     if (error) throw error;
 
-    const del = await sb
-      .from("backups")
-      .delete()
-      .eq("user_id", currentUser.id)
-      .neq("id", data.id);
+    const del = await sb.from("backups").delete().eq("user_id", currentUser.id).neq("id", data.id);
     if (del.error) throw del.error;
 
-    notice("Backup saved (encrypted).");
+    notice(t("backupSaved"));
   } catch (e) {
-    notice("Backup failed: " + (e.message || e));
+    notice(t("backupFailed") + errText(e));
   }
 });
 
 $("restore-btn").addEventListener("click", async () => {
   if (!currentUser || !Vault.isUnlocked()) return;
   const pass = $("restore-pass").value;
-  if (!pass) return notice("Enter the vault password used for the backup.");
-  notice("Restoring...");
+  if (!pass) return notice(t("enterBackupPass"));
+  notice(t("restoring"));
   try {
     const { data, error } = await sb
       .from("backups")
@@ -243,13 +632,22 @@ $("restore-btn").addEventListener("click", async () => {
       .limit(1)
       .maybeSingle();
     if (error) throw error;
-    if (!data) return notice("No backup found.");
+    if (!data) return notice(t("noBackup"));
 
     const added = await Vault.importBackup(data.encrypted_blob, pass);
     $("restore-pass").value = "";
     await renderNotes();
-    notice("Restored. New notes added: " + added);
+    notice(t("restored", { n: added }));
   } catch (e) {
-    notice("Restore failed: " + (e.message || e));
+    notice(t("restoreFailed") + errText(e));
   }
 });
+
+// ---------- Start ----------
+sb.auth.onAuthStateChange((_event, session) => {
+  setTimeout(() => showView(session), 0);
+});
+
+lang = load("atlas-lang") === "si" ? "si" : "en";
+applyTheme(load("atlas-theme") === "light" ? "light" : "dark");
+applyI18n();
