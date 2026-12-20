@@ -1,4 +1,3 @@
-const API_URL = "http://127.0.0.1:8000";
 const SUPABASE_URL = "https://xhylsqklstulpyjffeod.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0JULiVNL3jNJ6zJi6i7DgQ_3iieOtEL";
 
@@ -199,26 +198,6 @@ $("lock-btn").addEventListener("click", () => {
 sb.auth.onAuthStateChange((_event, session) => {
   setTimeout(() => showView(session), 0);
 });
-
-// ---------- Backend health ----------
-async function checkServer() {
-  const dot = $("dot");
-  const text = $("status-text");
-  try {
-    const res = await fetch(API_URL + "/health");
-    const data = await res.json();
-    if (res.ok && data.status === "ok") {
-      dot.className = "dot ok";
-      text.textContent = "Server online";
-      return;
-    }
-    throw new Error("bad response");
-  } catch (err) {
-    dot.className = "dot err";
-    text.textContent = "Server offline";
-  }
-}
-checkServer();
 
 // ---------- Optional encrypted cloud backup ----------
 $("backup-btn").addEventListener("click", async () => {

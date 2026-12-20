@@ -66,11 +66,6 @@
         <p class="muted">Your notes are encrypted on this device. Only you hold the vault password.</p>
         <button id="go-notes" class="btn">Open Notes</button>
       </div>
-
-      <div class="status">
-        <span id="dot" class="dot"></span>
-        <span id="status-text">Checking server...</span>
-      </div>
     </div>
 
     <!-- NOTES -->
@@ -120,9 +115,18 @@
     </div>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-page="home"><span class="ico">&#8962;</span>Home</button>
-      <button class="nav-btn" data-page="notes"><span class="ico">&#9998;</span>Notes</button>
-      <button class="nav-btn" data-page="profile"><span class="ico">&#9786;</span>Profile</button>
+      <button class="nav-btn active" data-page="home">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+        Home
+      </button>
+      <button class="nav-btn" data-page="notes">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+        Notes
+      </button>
+      <button class="nav-btn" data-page="profile">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        Profile
+      </button>
     </nav>
   </section>
 

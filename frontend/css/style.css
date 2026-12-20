@@ -188,15 +188,6 @@ input:focus, textarea:focus { border-color: var(--gold); }
 }
 #profile-form { margin-top: 16px; }
 
-/* Server status */
-.status {
-  display: flex; align-items: center; justify-content: center;
-  gap: 8px; font-size: 0.78rem; color: var(--muted);
-}
-.dot { width: 9px; height: 9px; border-radius: 50%; background: #6b6455; }
-.dot.ok { background: #22c55e; }
-.dot.err { background: var(--danger); }
-
 /* Bottom navigation */
 .bottom-nav {
   position: fixed;
@@ -217,7 +208,7 @@ input:focus, textarea:focus { border-color: var(--gold); }
   font-size: 0.75rem;
   cursor: pointer;
 }
-.nav-btn .ico { font-size: 1.3rem; }
+.nav-btn .ico { width: 24px; height: 24px; }
 .nav-btn.active { color: var(--gold-light); }
 
 /* Toast message */
