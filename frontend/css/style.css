@@ -105,3 +105,5 @@ input:focus { border-color: #22d3ee; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
 .dot.ok { background: #22c55e; }
 .dot.err { background: #ef4444; }
+.welcome { text-align: center; font-size: 1.1rem; margin: 8px 0 4px; }
+#home-view .btn { width: 100%; margin-top: 16px; }
