@@ -132,3 +132,6 @@ textarea::placeholder { color: #94a3b8; }
 .notes button { background: none; border: none; color: #ef4444; cursor: pointer; }
 #vault-lock, #vault-open { margin-top: 14px; }
 #lock-btn { width: 100%; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.2); }
+.backup-box { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.backup-box .tagline { margin: 0 0 4px; }
+.backup-box .tab { width: 100%; border: 1px solid rgba(255,255,255,0.2); }

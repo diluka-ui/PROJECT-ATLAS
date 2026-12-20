@@ -50,6 +50,14 @@
           <button type="submit" class="btn">Save note</button>
         </form>
         <ul id="notes" class="notes"></ul>
+
+        <div class="backup-box">
+          <p class="tagline">Optional encrypted cloud backup</p>
+          <button id="backup-btn" class="tab" type="button">Backup to cloud</button>
+          <input id="restore-pass" type="password" placeholder="Vault password used for the backup">
+          <button id="restore-btn" class="tab" type="button">Restore from cloud</button>
+        </div>
+
         <button id="lock-btn" class="tab">Lock vault</button>
       </div>
 

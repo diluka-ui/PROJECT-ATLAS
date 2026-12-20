@@ -163,3 +163,59 @@ async function checkServer() {
   }
 }
 checkServer();
+
+// ---- Optional encrypted cloud backup ----
+$("backup-btn").addEventListener("click", async () => {
+  if (!currentUser || !Vault.isUnlocked()) return;
+  notice("Backing up...");
+  try {
+    const blob = await Vault.exportBackup();
+    const { data, error } = await sb
+      .from("backups")
+      .insert({
+        user_id: currentUser.id,
+        device_label: navigator.platform || "device",
+        encrypted_blob: blob,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+
+    // Keep only the newest backup
+    const del = await sb
+      .from("backups")
+      .delete()
+      .eq("user_id", currentUser.id)
+      .neq("id", data.id);
+    if (del.error) throw del.error;
+
+    notice("Backup saved (encrypted).");
+  } catch (e) {
+    notice("Backup failed: " + (e.message || e));
+  }
+});
+
+$("restore-btn").addEventListener("click", async () => {
+  if (!currentUser || !Vault.isUnlocked()) return;
+  const pass = $("restore-pass").value;
+  if (!pass) return notice("Enter the vault password used for the backup.");
+  notice("Restoring...");
+  try {
+    const { data, error } = await sb
+      .from("backups")
+      .select("encrypted_blob")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return notice("No backup found.");
+
+    const added = await Vault.importBackup(data.encrypted_blob, pass);
+    $("restore-pass").value = "";
+    await renderNotes();
+    notice("Restored. New notes added: " + added);
+  } catch (e) {
+    notice("Restore failed: " + (e.message || e));
+  }
+});
