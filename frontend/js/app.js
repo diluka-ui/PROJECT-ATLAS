@@ -5,11 +5,18 @@ const SUPABASE_KEY = "sb_publishable_0JULiVNL3jNJ6zJi6i7DgQ_3iieOtEL";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = (id) => document.getElementById(id);
-const notice = (msg) => { $("notice").textContent = msg || ""; };
 
 let currentUser = null;
+let currentName = "";
+let noticeTimer = null;
 
-// Tabs
+function notice(msg) {
+  $("notice").textContent = msg || "";
+  clearTimeout(noticeTimer);
+  if (msg) noticeTimer = setTimeout(() => { $("notice").textContent = ""; }, 5000);
+}
+
+// ---------- Auth tabs ----------
 document.querySelectorAll(".tab[data-tab]").forEach((tab) => {
   tab.addEventListener("click", () => {
     document.querySelectorAll(".tab[data-tab]").forEach((t) => t.classList.remove("active"));
@@ -21,7 +28,6 @@ document.querySelectorAll(".tab[data-tab]").forEach((tab) => {
   });
 });
 
-// Register
 $("register-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   notice("Creating account...");
@@ -35,7 +41,6 @@ $("register-form").addEventListener("submit", async (e) => {
   e.target.reset();
 });
 
-// Login
 $("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   notice("Logging in...");
@@ -48,34 +53,83 @@ $("login-form").addEventListener("submit", async (e) => {
   e.target.reset();
 });
 
-// Logout
 $("logout-btn").addEventListener("click", async () => {
   await sb.auth.signOut();
 });
 
-// Views
+// ---------- Navigation ----------
+function showPage(name) {
+  ["home", "notes", "profile"].forEach((p) => {
+    $("page-" + p).classList.toggle("hidden", p !== name);
+  });
+  document.querySelectorAll(".nav-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.page === name);
+  });
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll(".nav-btn").forEach((b) => {
+  b.addEventListener("click", () => showPage(b.dataset.page));
+});
+$("go-notes").addEventListener("click", () => showPage("notes"));
+
+// ---------- Views ----------
+function setName(name) {
+  currentName = name;
+  $("home-name").textContent = name;
+  $("profile-name").value = name;
+  $("avatar").textContent = (name || "?").trim().charAt(0).toUpperCase();
+}
+
 async function showView(session) {
   const loggedIn = !!session;
   $("auth-view").classList.toggle("hidden", loggedIn);
-  $("home-view").classList.toggle("hidden", !loggedIn);
+  $("app-view").classList.toggle("hidden", !loggedIn);
 
   if (!loggedIn) {
     Vault.lock();
     currentUser = null;
+    updateHome(false, null);
     return;
   }
+
   notice("");
   currentUser = session.user;
-  $("user-email").textContent = session.user.email;
+  $("home-email").textContent = session.user.email;
+  $("profile-email").textContent = session.user.email;
+
   const { data, error } = await sb
     .from("profiles")
     .select("full_name")
     .eq("id", session.user.id)
     .maybeSingle();
-  $("user-name").textContent = (!error && data && data.full_name) || session.user.email;
+  setName((!error && data && data.full_name) || session.user.email);
+
+  showPage("home");
   await refreshVaultUI();
 }
 
+function updateHome(unlocked, count) {
+  $("stat-vault").textContent = unlocked ? "Unlocked" : "Locked";
+  $("stat-notes").textContent = unlocked && count !== null ? String(count) : "-";
+}
+
+// ---------- Profile ----------
+$("profile-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const name = $("profile-name").value.trim();
+  if (!name) return notice("Name cannot be empty.");
+  notice("Saving...");
+  const { error } = await sb
+    .from("profiles")
+    .update({ full_name: name })
+    .eq("id", currentUser.id);
+  if (error) return notice("Could not save: " + error.message);
+  setName(name);
+  notice("Name updated.");
+});
+
+// ---------- Vault UI ----------
 async function refreshVaultUI() {
   if (!Vault.isSupported()) {
     $("vault-msg").textContent = "This browser does not support secure device storage.";
@@ -87,6 +141,7 @@ async function refreshVaultUI() {
   $("vault-open").classList.toggle("hidden", !unlocked);
   if (unlocked) return renderNotes();
 
+  updateHome(false, null);
   const exists = await Vault.hasVault(currentUser.id);
   $("vault-btn").textContent = exists ? "Unlock vault" : "Create vault";
   $("vault-msg").textContent = exists
@@ -98,12 +153,13 @@ async function renderNotes() {
   const list = $("notes");
   list.innerHTML = "";
   const notes = await Vault.listNotes();
+  updateHome(true, notes.length);
   notes.forEach((n) => {
     const li = document.createElement("li");
     const span = document.createElement("span");
     span.textContent = n.text;
     const del = document.createElement("button");
-    del.textContent = "✕";
+    del.textContent = "\u2715";
     del.addEventListener("click", async () => {
       await Vault.deleteNote(n.id);
       renderNotes();
@@ -144,7 +200,7 @@ sb.auth.onAuthStateChange((_event, session) => {
   setTimeout(() => showView(session), 0);
 });
 
-// Backend health indicator
+// ---------- Backend health ----------
 async function checkServer() {
   const dot = $("dot");
   const text = $("status-text");
@@ -164,7 +220,7 @@ async function checkServer() {
 }
 checkServer();
 
-// ---- Optional encrypted cloud backup ----
+// ---------- Optional encrypted cloud backup ----------
 $("backup-btn").addEventListener("click", async () => {
   if (!currentUser || !Vault.isUnlocked()) return;
   notice("Backing up...");
@@ -181,7 +237,6 @@ $("backup-btn").addEventListener("click", async () => {
       .single();
     if (error) throw error;
 
-    // Keep only the newest backup
     const del = await sb
       .from("backups")
       .delete()

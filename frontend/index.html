@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0a0a">
   <title>PROJECT-ATLAS</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -10,11 +11,12 @@
   <div class="bg-orb orb-1"></div>
   <div class="bg-orb orb-2"></div>
 
-  <main class="card">
-    <h1>PROJECT<span>-ATLAS</span></h1>
-    <p class="tagline">Your secure digital ecosystem</p>
+  <!-- Login / Register -->
+  <section id="auth-view" class="auth-wrap">
+    <main class="card">
+      <h1>PROJECT<span>-ATLAS</span></h1>
+      <p class="tagline">Your secure digital ecosystem</p>
 
-    <section id="auth-view">
       <div class="tabs">
         <button class="tab active" data-tab="login">Login</button>
         <button class="tab" data-tab="register">Register</button>
@@ -32,45 +34,99 @@
         <input id="reg-password" type="password" placeholder="Password (min 8)" minlength="8" required>
         <button type="submit" class="btn">Create account</button>
       </form>
-    </section>
+    </main>
+  </section>
 
-    <section id="home-view" class="hidden">
-      <p class="welcome">Welcome, <strong id="user-name"></strong></p>
-      <p class="tagline" id="user-email"></p>
+  <!-- App (after login) -->
+  <section id="app-view" class="app-wrap hidden">
+    <header class="topbar">
+      <h1>PROJECT<span>-ATLAS</span></h1>
+    </header>
 
-      <div id="vault-lock" class="form">
-        <p class="tagline" id="vault-msg"></p>
-        <input id="vault-pass" type="password" placeholder="Vault password" minlength="8">
-        <button id="vault-btn" class="btn">Unlock vault</button>
+    <!-- HOME -->
+    <div id="page-home" class="page">
+      <div class="card">
+        <p class="hello">Welcome back,</p>
+        <p class="big" id="home-name"></p>
+        <p class="muted" id="home-email"></p>
       </div>
 
-      <div id="vault-open" class="hidden">
-        <form id="note-form" class="form">
-          <textarea id="note-text" placeholder="Private note (encrypted on this device)" rows="3" required></textarea>
-          <button type="submit" class="btn">Save note</button>
-        </form>
-        <ul id="notes" class="notes"></ul>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Vault</span>
+          <span class="stat-value" id="stat-vault">Locked</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Notes</span>
+          <span class="stat-value" id="stat-notes">-</span>
+        </div>
+      </div>
 
-        <div class="backup-box">
-          <p class="tagline">Optional encrypted cloud backup</p>
-          <button id="backup-btn" class="tab" type="button">Backup to cloud</button>
-          <input id="restore-pass" type="password" placeholder="Vault password used for the backup">
-          <button id="restore-btn" class="tab" type="button">Restore from cloud</button>
+      <div class="card">
+        <p class="muted">Your notes are encrypted on this device. Only you hold the vault password.</p>
+        <button id="go-notes" class="btn">Open Notes</button>
+      </div>
+
+      <div class="status">
+        <span id="dot" class="dot"></span>
+        <span id="status-text">Checking server...</span>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div id="page-notes" class="page hidden">
+      <div class="card">
+        <div id="vault-lock" class="form">
+          <p class="tagline" id="vault-msg"></p>
+          <input id="vault-pass" type="password" placeholder="Vault password" minlength="8">
+          <button id="vault-btn" class="btn">Unlock vault</button>
         </div>
 
-        <button id="lock-btn" class="tab">Lock vault</button>
+        <div id="vault-open" class="hidden">
+          <form id="note-form" class="form">
+            <textarea id="note-text" placeholder="Private note (encrypted on this device)" rows="3" required></textarea>
+            <button type="submit" class="btn">Save note</button>
+          </form>
+          <ul id="notes" class="notes"></ul>
+
+          <div class="backup-box">
+            <p class="tagline">Optional encrypted cloud backup</p>
+            <button id="backup-btn" class="ghost" type="button">Backup to cloud</button>
+            <input id="restore-pass" type="password" placeholder="Vault password used for the backup">
+            <button id="restore-btn" class="ghost" type="button">Restore from cloud</button>
+          </div>
+
+          <button id="lock-btn" class="ghost" type="button">Lock vault</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div id="page-profile" class="page hidden">
+      <div class="card">
+        <div class="avatar" id="avatar">?</div>
+        <p class="muted center" id="profile-email"></p>
+
+        <form id="profile-form" class="form">
+          <label class="label" for="profile-name">Full name</label>
+          <input id="profile-name" type="text" required>
+          <button type="submit" class="btn">Save name</button>
+        </form>
       </div>
 
-      <button id="logout-btn" class="btn">Logout</button>
-    </section>
-
-    <p id="notice" class="notice"></p>
-
-    <div class="status">
-      <span id="dot" class="dot"></span>
-      <span id="status-text">Checking server...</span>
+      <div class="card">
+        <button id="logout-btn" class="ghost danger" type="button">Logout</button>
+      </div>
     </div>
-  </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-page="home"><span class="ico">&#8962;</span>Home</button>
+      <button class="nav-btn" data-page="notes"><span class="ico">&#9998;</span>Notes</button>
+      <button class="nav-btn" data-page="profile"><span class="ico">&#9786;</span>Profile</button>
+    </nav>
+  </section>
+
+  <p id="notice" class="toast"></p>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/vault.js"></script>
