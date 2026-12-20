@@ -9,7 +9,7 @@ body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #f1f5f9;
   background: #0b1020;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 .bg-orb {
@@ -18,6 +18,7 @@ body {
   filter: blur(70px);
   opacity: 0.55;
   animation: float 10s ease-in-out infinite;
+  pointer-events: none;
 }
 .orb-1 { width: 260px; height: 260px; background: #6366f1; top: -60px; left: -60px; }
 .orb-2 { width: 300px; height: 300px; background: #06b6d4; bottom: -80px; right: -80px; animation-delay: -5s; }
@@ -105,5 +106,29 @@ input:focus { border-color: #22d3ee; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: #64748b; }
 .dot.ok { background: #22c55e; }
 .dot.err { background: #ef4444; }
+
 .welcome { text-align: center; font-size: 1.1rem; margin: 8px 0 4px; }
 #home-view .btn { width: 100%; margin-top: 16px; }
+
+textarea {
+  padding: 13px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  resize: vertical;
+}
+textarea::placeholder { color: #94a3b8; }
+.notes { list-style: none; margin: 14px 0; max-height: 200px; overflow-y: auto; }
+.notes li {
+  display: flex; justify-content: space-between; gap: 8px;
+  padding: 10px; margin-bottom: 8px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07); font-size: 0.9rem;
+  word-break: break-word;
+}
+.notes button { background: none; border: none; color: #ef4444; cursor: pointer; }
+#vault-lock, #vault-open { margin-top: 14px; }
+#lock-btn { width: 100%; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.2); }

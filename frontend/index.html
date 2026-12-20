@@ -37,6 +37,22 @@
     <section id="home-view" class="hidden">
       <p class="welcome">Welcome, <strong id="user-name"></strong></p>
       <p class="tagline" id="user-email"></p>
+
+      <div id="vault-lock" class="form">
+        <p class="tagline" id="vault-msg"></p>
+        <input id="vault-pass" type="password" placeholder="Vault password" minlength="8">
+        <button id="vault-btn" class="btn">Unlock vault</button>
+      </div>
+
+      <div id="vault-open" class="hidden">
+        <form id="note-form" class="form">
+          <textarea id="note-text" placeholder="Private note (encrypted on this device)" rows="3" required></textarea>
+          <button type="submit" class="btn">Save note</button>
+        </form>
+        <ul id="notes" class="notes"></ul>
+        <button id="lock-btn" class="tab">Lock vault</button>
+      </div>
+
       <button id="logout-btn" class="btn">Logout</button>
     </section>
 
@@ -49,6 +65,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/vault.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
