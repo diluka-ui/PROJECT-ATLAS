@@ -1,0 +1,14 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Secrets (Gemini / Supabase keys) - never commit
+.env
+.env.*
+
+# Editor / OS files
+.DS_Store
+*.swp
