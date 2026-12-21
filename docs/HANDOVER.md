@@ -1,46 +1,62 @@
 # PROJECT-ATLAS: Development Handover Update
 
-Last updated: 2026-12-20 (evening session)
+Last updated: 2026-12-21
 
 ## Architecture decisions (approved by owner)
 - Device-First storage: notes and files live in IndexedDB on the device, encrypted with AES-GCM.
 - Key derived (PBKDF2, 310k iterations) from a separate Vault password. Never sent to any server.
 - Supabase Auth for accounts. Supabase DB holds profiles and optional encrypted notes backups.
 - Supabase Storage (private bucket vault-files, 10 MB bucket limit, 5 MB app limit) holds optional encrypted file backups under <user_id>/.
-- Backup is user-triggered, ciphertext only.
-- Backend (FastAPI) hosting postponed until the Gemini feature needs it.
-- Frontend hosted on GitHub Pages via GitHub Actions (repo is public; no secrets committed).
-- Theme: Gold Premium (dark default, light mode available). Languages: English and Sinhala.
+- Backups are user-triggered, ciphertext only. Restore needs the vault password used for the backup.
+- Frontend: GitHub Pages via GitHub Actions (repo public, no secrets committed).
+  https://diluka-ui.github.io/PROJECT-ATLAS/
+- Backend: FastAPI on Render Free (Singapore, root dir backend). https://project-atlas-wniz.onrender.com
+  Sleeps when idle; first request can take 30-60 s.
+- AI: Gemini via backend only. Opt-in "Summarize notes with AI" (user confirms; notes are decrypted
+  on the device and sent to Google). Backend verifies the Supabase login token before calling Gemini.
+- Theme: Gold Premium (dark default + light). Languages: English and Sinhala.
 
 ## Status
 | Item | Status |
 |---|---|
-| FastAPI /health endpoint | Implemented, tested locally (not used by frontend now) |
 | Supabase Auth (register, login, logout, confirm email) | Implemented, tested |
-| Profile trigger and profile name edit | Implemented, tested |
+| Profile trigger + profile name edit | Implemented, tested |
 | Device Vault (IndexedDB + AES-GCM) | Implemented, tested |
-| Notes: title, search, edit, pin | Implemented, tested (owner report) |
-| Encrypted files + cloud file backup/restore | Implemented, tested (owner report) |
+| Notes: title, search, edit, pin | Implemented, tested |
+| Encrypted files + cloud file backup/restore | Implemented, tested |
 | Notes cloud backup/restore | Implemented, tested |
-| Light/Dark toggle, English/Sinhala toggle | Implemented, tested (owner report) |
-| RLS backups and profiles | Tested via SQL Editor |
-| Storage policies (vault-files) | Applied; cross-user access NOT tested |
-| GitHub Pages deploy | Deployed: https://diluka-ui.github.io/PROJECT-ATLAS/ |
-| Pages workflow fix (actions: read added) | Applied by owner, run 8 succeeded (owner report) |
-| Confirm-email link on deployed URL | NOT tested |
-| Backend hosting | Not started (postponed) |
-| Gemini API integration | Not started |
+| Light/Dark and English/Sinhala toggles | Implemented, tested |
+| RLS (profiles, backups) | Tested via SQL Editor |
+| Storage policies (vault-files) | Tested via SQL Editor |
+| GitHub Pages deploy | Deployed |
+| Render backend (/health, /summarize) | Deployed, tested |
+| Gemini summarize (gemini-3.5-flash-lite) | Tested, working |
+| Confirm-email link on deployed URL | NOT tested (Supabase email rate limit) |
+| Custom SMTP | Not started (needed before public launch) |
+
+## Configuration (no secrets here)
+- Render env vars: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, GEMINI_API_KEY, GEMINI_MODEL.
+- Change the Gemini model by editing GEMINI_MODEL on Render (no code push needed).
+  gemini-2.5-flash-lite was rejected by Google for new users; gemini-3.5-flash-lite works.
+- Supabase Site URL: https://diluka-ui.github.io/PROJECT-ATLAS/ ; signup uses emailRedirectTo.
+- GitHub Pages workflow needs permissions: actions: read, contents: read, pages: write, id-token: write.
+  If a deploy fails with "No artifacts named github-pages", use Re-run all jobs.
+- Never commit API keys. GitHub push protection blocked one earlier attempt (key was pasted into main.py).
 
 ## Known limitations
 - Vault password forgotten = notes, files and backups unrecoverable.
 - Clearing browser data loses device data unless a backup exists.
-- Restore needs the vault password used when the backup was made.
 - Deleting locally does not delete cloud backups.
-- Backend CORS allows local origins only; update when hosting.
-- GitHub token (termux-atlas) expires 2027-01-19.
+- Supabase default email sender has a very low hourly limit.
+- Large single-paste edits in Acode can truncate; deliver big files as downloads and cp them in Termux.
+- GitHub token (termux-atlas) expires 2027-01-19 (needs Contents + Workflows write).
+
+## Pending security chores
+1. Rotate the Gemini key (old one existed in a local file); set the new one only on Render.
+2. Delete stray main.py, requirements.txt, app.js copies from Acode folder and Downloads.
+3. Confirm Render instance type is Free.
 
 ## Next steps
-1. Test Storage policy isolation between two users.
-2. Plan Gemini integration, then decide backend hosting.
-3. Test confirm-email link on deployed URL.
-4. Update CORS when backend is hosted.
+1. Custom SMTP (e.g. Resend) and confirm-email link test.
+2. Optional features: password change, vault password change, notes export.
+3. Add a rate limit on /summarize before public launch.
