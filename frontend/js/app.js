@@ -1,6 +1,7 @@
 const SUPABASE_URL = "https://xhylsqklstulpyjffeod.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0JULiVNL3jNJ6zJi6i7DgQ_3iieOtEL";
 const SITE_URL = "https://diluka-ui.github.io/PROJECT-ATLAS/";
+const API_URL = "https://project-atlas-wniz.onrender.com";
 const BUCKET = "vault-files";
 const MAX_FILE = 5 * 1024 * 1024; // 5 MB
 
@@ -10,6 +11,12 @@ const $ = (id) => document.getElementById(id);
 // ---------- Translations ----------
 const I18N = {
   en: {
+    aiSummarize: "Summarize notes with AI",
+    aiWarning: "Your notes will be decrypted and sent to Google Gemini to create the summary. Only do this if you are comfortable with that.",
+    aiConfirm: "Send your notes to Google Gemini for summarizing?",
+    aiWorking: "Contacting AI server (it may take up to a minute to wake up)...",
+    aiNoNotes: "No notes to summarize.",
+    aiFailed: "AI request failed: ",
     appTagline: "Your secure digital ecosystem",
     login: "Login", register: "Register",
     email: "Email", password: "Password", passwordMin: "Password (min 8)",
@@ -55,6 +62,12 @@ const I18N = {
     deleteConfirm: "Delete this item?",
   },
   si: {
+    aiSummarize: "AI මගින් සටහන් සාරාංශ කරන්න",
+    aiWarning: "ඔබේ සටහන් විසංකේතනය කර සාරාංශය සෑදීමට Google Gemini වෙත යවනු ලැබේ. ඒ ගැන ඔබ සතුටු නම් පමණක් මෙය කරන්න.",
+    aiConfirm: "සාරාංශ කිරීමට ඔබේ සටහන් Google Gemini වෙත යවන්නද?",
+    aiWorking: "AI සේවාදායකය අමතමින් (අවදි වීමට විනාඩියක් පමණ ගත විය හැක)...",
+    aiNoNotes: "සාරාංශ කිරීමට සටහන් නැත.",
+    aiFailed: "AI ඉල්ලීම අසාර්ථකයි: ",
     appTagline: "ඔබේ ආරක්ෂිත ඩිජිටල් පද්ධතිය",
     login: "ඇතුල් වන්න", register: "ලියාපදිංචි වන්න",
     email: "ඊමේල්", password: "මුරපදය", passwordMin: "මුරපදය (අවම 8)",
@@ -258,6 +271,7 @@ async function showView(session) {
     counts.notes = null;
     counts.files = null;
     resetNoteForm();
+    $("ai-result").classList.add("hidden");
     updateHome();
     return;
   }
@@ -359,6 +373,7 @@ $("lock-btn").addEventListener("click", async () => {
   counts.notes = null;
   counts.files = null;
   resetNoteForm();
+  $("ai-result").classList.add("hidden");
   await refreshVaultUI();
 });
 
@@ -571,87 +586,4 @@ $("files-backup-btn").addEventListener("click", async () => {
 });
 
 $("files-restore-btn").addEventListener("click", async () => {
-  if (!currentUser || !Vault.isUnlocked()) return;
-  const pass = $("files-restore-pass").value;
-  if (!pass) return notice(t("enterBackupPass"));
-  notice(t("restoring"));
-  try {
-    const { data: items, error } = await sb.storage.from(BUCKET).list(currentUser.id, { limit: 1000 });
-    if (error) throw error;
-    const objs = (items || []).filter((i) => i.name && i.name.endsWith(".json"));
-    if (!objs.length) return notice(t("noBackup"));
-
-    const cache = {};
-    let added = 0;
-    for (const o of objs) {
-      const { data: blob, error: e2 } = await sb.storage.from(BUCKET).download(currentUser.id + "/" + o.name);
-      if (e2) throw e2;
-      if (await Vault.importFile(await readText(blob), pass, cache)) added++;
-    }
-    $("files-restore-pass").value = "";
-    await renderFiles();
-    notice(t("filesRestored", { n: added }));
-  } catch (e) {
-    notice(t("restoreFailed") + errText(e));
-  }
-});
-
-// ---------- Notes cloud backup ----------
-$("backup-btn").addEventListener("click", async () => {
-  if (!currentUser || !Vault.isUnlocked()) return;
-  notice(t("backingUp"));
-  try {
-    const blob = await Vault.exportBackup();
-    const { data, error } = await sb
-      .from("backups")
-      .insert({
-        user_id: currentUser.id,
-        device_label: navigator.platform || "device",
-        encrypted_blob: blob,
-      })
-      .select("id")
-      .single();
-    if (error) throw error;
-
-    const del = await sb.from("backups").delete().eq("user_id", currentUser.id).neq("id", data.id);
-    if (del.error) throw del.error;
-
-    notice(t("backupSaved"));
-  } catch (e) {
-    notice(t("backupFailed") + errText(e));
-  }
-});
-
-$("restore-btn").addEventListener("click", async () => {
-  if (!currentUser || !Vault.isUnlocked()) return;
-  const pass = $("restore-pass").value;
-  if (!pass) return notice(t("enterBackupPass"));
-  notice(t("restoring"));
-  try {
-    const { data, error } = await sb
-      .from("backups")
-      .select("encrypted_blob")
-      .eq("user_id", currentUser.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (error) throw error;
-    if (!data) return notice(t("noBackup"));
-
-    const added = await Vault.importBackup(data.encrypted_blob, pass);
-    $("restore-pass").value = "";
-    await renderNotes();
-    notice(t("restored", { n: added }));
-  } catch (e) {
-    notice(t("restoreFailed") + errText(e));
-  }
-});
-
-// ---------- Start ----------
-sb.auth.onAuthStateChange((_event, session) => {
-  setTimeout(() => showView(session), 0);
-});
-
-lang = load("atlas-lang") === "si" ? "si" : "en";
-applyTheme(load("atlas-theme") === "light" ? "light" : "dark");
-applyI18n();
+  if (!currentUser || !Vault.isUnlocked()) retur

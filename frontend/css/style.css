@@ -169,6 +169,7 @@ input:focus, textarea:focus { border-color: var(--gold); }
   font-size: 0.95rem;
   cursor: pointer;
 }
+.ghost:disabled { opacity: 0.5; }
 .ghost.danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.4); }
 .ghost.small { width: auto; flex: 1; padding: 10px; font-size: 0.85rem; }
 .tools { display: flex; gap: 8px; margin-top: 14px; }
@@ -226,6 +227,18 @@ input:focus, textarea:focus { border-color: var(--gold); }
 .backup-box .tagline { margin: 0 0 4px; }
 #vault-open > .ghost { margin-top: 4px; }
 #note-cancel { margin-top: -4px; }
+
+/* AI summarize */
+.ai-box { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.ai-result {
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--item-bg);
+  border: 1px solid var(--border);
+  font-size: 0.92rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
 
 /* Profile */
 .avatar {
