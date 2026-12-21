@@ -349,8 +349,8 @@ function showOtpView(email) {
 
 function hideOtpView() {
   $("otp-view").classList.add("hidden");
-  $("login-form").classList.remove("hidden");
-  $("register-form").classList.add("hidden");
+  $("login-form").classList.add("hidden");
+  $("register-form").classList.remove("hidden");
   document.querySelector(".tabs").classList.remove("hidden");
 
   document.querySelectorAll(".tab[data-tab]").forEach((x) => {
@@ -464,7 +464,7 @@ $("otp-form").addEventListener("submit", async (e) => {
   notice(t("loggingIn"));
 
   try {
-    const { error } = await sb.auth.verifyOtp({
+    const { data: otpData, error } = await sb.auth.verifyOtp({
       email: pendingOtpEmail,
       token,
       type: "signup",
@@ -474,6 +474,21 @@ $("otp-form").addEventListener("submit", async (e) => {
 
     clearInterval(resendTimer);
     resendTimer = null;
+
+    // verifyOtp already signed the user in: onAuthStateChange opens the app.
+    if (otpData && otpData.session) {
+      $("otp-view").classList.add("hidden");
+      $("login-form").classList.remove("hidden");
+      $("register-form").classList.add("hidden");
+      document.querySelector(".tabs").classList.remove("hidden");
+      document.querySelectorAll(".tab[data-tab]").forEach((x) => {
+        x.classList.toggle("active", x.dataset.tab === "login");
+      });
+      $("register-form").reset();
+      pendingOtpEmail = "";
+      notice("");
+      return;
+    }
 
     $("otp-view").classList.add("hidden");
     $("login-form").classList.remove("hidden");
