@@ -41,6 +41,33 @@
         <button type="submit" class="btn" data-i18n="createAccount"></button>
       </form>
 
+      <!-- OTP Verification -->
+      <section id="otp-view" class="hidden" aria-live="polite">
+        <h2 class="otp-title" data-i18n="verifyEmail"></h2>
+        <p class="muted center otp-description" data-i18n="otpInstruction"></p>
+        <p id="otp-email" class="otp-email"></p>
+
+        <form id="otp-form" class="form">
+          <input
+            id="otp-code"
+            class="otp-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            minlength="6"
+            data-i18n-ph="otpCode"
+            aria-label="6-digit verification code"
+            required
+          >
+          <button id="verify-otp-btn" type="submit" class="btn" data-i18n="verifyCode"></button>
+        </form>
+
+        <button id="resend-otp-btn" type="button" class="ghost otp-resend" data-i18n="resendCode" disabled></button>
+        <button id="back-register-btn" type="button" class="ghost otp-back" data-i18n="backToRegister"></button>
+      </section>
+
       <div class="tools">
         <button type="button" class="ghost small" data-action="theme"></button>
         <button type="button" class="ghost small" data-action="lang"></button>
@@ -175,14 +202,17 @@
         <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
         <span data-i18n="home"></span>
       </button>
+
       <button class="nav-btn" data-page="notes">
         <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
         <span data-i18n="notes"></span>
       </button>
+
       <button class="nav-btn" data-page="files">
         <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         <span data-i18n="files"></span>
       </button>
+
       <button class="nav-btn" data-page="profile">
         <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
         <span data-i18n="profile"></span>
