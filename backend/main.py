@@ -1,3 +1,4 @@
+import logging
 import os
 
 import httpx
@@ -5,7 +6,9 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://xhylsqklstulpyjffeod.supabase.co").rstrip("/")
+log = logging.getLogger("atlas")
+
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash-lite")
@@ -17,7 +20,7 @@ ALLOWED_ORIGINS = [
     if o.strip()
 ]
 
-app = FastAPI(title="PROJECT-ATLAS API", version="0.2.0")
+app = FastAPI(title="PROJECT-ATLAS API", version="0.2.1")
 
 app.add_middleware(
     CORSMiddleware,
@@ -49,13 +52,18 @@ async def current_user(authorization: str = Header(default="")):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "PROJECT-ATLAS"}
+    return {
+        "status": "ok",
+        "service": "PROJECT-ATLAS",
+        "model": GEMINI_MODEL,
+        "gemini_key_set": bool(GEMINI_API_KEY),
+    }
 
 
 @app.post("/summarize")
 async def summarize(body: SummarizeRequest, user=Depends(current_user)):
     if not GEMINI_API_KEY:
-        raise HTTPException(status_code=500, detail="Server is not configured")
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not set on the server")
 
     lang = "Sinhala" if body.language == "si" else "English"
     prompt = (
@@ -63,16 +71,29 @@ async def summarize(body: SummarizeRequest, user=Depends(current_user)):
         "Use short bullet points.\n\n" + body.text
     )
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
-    async with httpx.AsyncClient(timeout=60) as client:
-        r = await client.post(
-            url,
-            headers={"x-goog-api-key": GEMINI_API_KEY},
-            json={"contents": [{"parts": [{"text": prompt}]}]},
-        )
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            r = await client.post(
+                url,
+                headers={"x-goog-api-key": GEMINI_API_KEY},
+                json={"contents": [{"parts": [{"text": prompt}]}]},
+            )
+    except httpx.HTTPError as e:
+        log.error("Gemini request failed: %s", type(e).__name__)
+        raise HTTPException(status_code=502, detail="Could not reach Gemini: " + type(e).__name__)
+
     if r.status_code != 200:
-        raise HTTPException(status_code=502, detail="AI service error")
+        # Google's error message never contains our key; safe to show for debugging.
+        try:
+            msg = r.json().get("error", {}).get("message", "")
+        except ValueError:
+            msg = ""
+        msg = msg[:300]
+        log.error("Gemini HTTP %s: %s", r.status_code, msg)
+        raise HTTPException(status_code=502, detail=f"Gemini {r.status_code}: {msg}")
+
     try:
         summary = r.json()["candidates"][0]["content"]["parts"][0]["text"]
-    except (KeyError, IndexError):
+    except (KeyError, IndexError, ValueError):
         raise HTTPException(status_code=502, detail="AI returned no result")
     return {"summary": summary}
