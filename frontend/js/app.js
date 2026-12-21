@@ -1,5 +1,6 @@
 const SUPABASE_URL = "https://xhylsqklstulpyjffeod.supabase.co";
 const SUPABASE_KEY = "sb_publishable_0JULiVNL3jNJ6zJi6i7DgQ_3iieOtEL";
+const SITE_URL = "https://diluka-ui.github.io/PROJECT-ATLAS/";
 const BUCKET = "vault-files";
 const MAX_FILE = 5 * 1024 * 1024; // 5 MB
 
@@ -189,7 +190,10 @@ $("register-form").addEventListener("submit", async (e) => {
   const { error } = await sb.auth.signUp({
     email: $("reg-email").value.trim(),
     password: $("reg-password").value,
-    options: { data: { full_name: $("reg-name").value.trim() } },
+    options: {
+      data: { full_name: $("reg-name").value.trim() },
+      emailRedirectTo: SITE_URL,
+    },
   });
   if (error) return notice(error.message);
   notice(t("accountCreated"));
