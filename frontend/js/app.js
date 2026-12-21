@@ -586,4 +586,122 @@ $("files-backup-btn").addEventListener("click", async () => {
 });
 
 $("files-restore-btn").addEventListener("click", async () => {
-  if (!currentUser || !Vault.isUnlocked()) retur
+  if (!currentUser || !Vault.isUnlocked()) return;
+  const pass = $("files-restore-pass").value;
+  if (!pass) return notice(t("enterBackupPass"));
+  notice(t("restoring"));
+  try {
+    const { data: items, error } = await sb.storage.from(BUCKET).list(currentUser.id, { limit: 1000 });
+    if (error) throw error;
+    const objs = (items || []).filter((i) => i.name && i.name.endsWith(".json"));
+    if (!objs.length) return notice(t("noBackup"));
+
+    const cache = {};
+    let added = 0;
+    for (const o of objs) {
+      const { data: blob, error: e2 } = await sb.storage.from(BUCKET).download(currentUser.id + "/" + o.name);
+      if (e2) throw e2;
+      if (await Vault.importFile(await readText(blob), pass, cache)) added++;
+    }
+    $("files-restore-pass").value = "";
+    await renderFiles();
+    notice(t("filesRestored", { n: added }));
+  } catch (e) {
+    notice(t("restoreFailed") + errText(e));
+  }
+});
+
+// ---------- Notes cloud backup ----------
+$("backup-btn").addEventListener("click", async () => {
+  if (!currentUser || !Vault.isUnlocked()) return;
+  notice(t("backingUp"));
+  try {
+    const blob = await Vault.exportBackup();
+    const { data, error } = await sb
+      .from("backups")
+      .insert({
+        user_id: currentUser.id,
+        device_label: navigator.platform || "device",
+        encrypted_blob: blob,
+      })
+      .select("id")
+      .single();
+    if (error) throw error;
+
+    const del = await sb.from("backups").delete().eq("user_id", currentUser.id).neq("id", data.id);
+    if (del.error) throw del.error;
+
+    notice(t("backupSaved"));
+  } catch (e) {
+    notice(t("backupFailed") + errText(e));
+  }
+});
+
+$("restore-btn").addEventListener("click", async () => {
+  if (!currentUser || !Vault.isUnlocked()) return;
+  const pass = $("restore-pass").value;
+  if (!pass) return notice(t("enterBackupPass"));
+  notice(t("restoring"));
+  try {
+    const { data, error } = await sb
+      .from("backups")
+      .select("encrypted_blob")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) return notice(t("noBackup"));
+
+    const added = await Vault.importBackup(data.encrypted_blob, pass);
+    $("restore-pass").value = "";
+    await renderNotes();
+    notice(t("restored", { n: added }));
+  } catch (e) {
+    notice(t("restoreFailed") + errText(e));
+  }
+});
+
+// ---------- AI summarize (opt-in, sends notes to Gemini via backend) ----------
+$("ai-btn").addEventListener("click", async () => {
+  if (!currentUser || !Vault.isUnlocked()) return;
+  if (!notesCache.length) return notice(t("aiNoNotes"));
+  if (!confirm(t("aiConfirm"))) return;
+
+  const box = $("ai-result");
+  box.classList.remove("hidden");
+  box.textContent = t("aiWorking");
+  $("ai-btn").disabled = true;
+  try {
+    const { data } = await sb.auth.getSession();
+    const token = data && data.session && data.session.access_token;
+    if (!token) throw new Error("Not logged in");
+
+    const text = notesCache
+      .map((n) => (n.title ? n.title + ": " : "") + n.text)
+      .join("\n---\n")
+      .slice(0, 20000);
+
+    const res = await fetch(API_URL + "/summarize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ text, language: lang }),
+    });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.detail || "HTTP " + res.status);
+    box.textContent = out.summary;
+  } catch (e) {
+    box.textContent = t("aiFailed") + errText(e);
+  } finally {
+    $("ai-btn").disabled = false;
+  }
+});
+
+// ---------- Start ----------
+sb.auth.onAuthStateChange((_event, session) => {
+  setTimeout(() => showView(session), 0);
+});
+
+lang = load("atlas-lang") === "si" ? "si" : "en";
+applyTheme(load("atlas-theme") === "light" ? "light" : "dark");
+applyI18n();
