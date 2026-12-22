@@ -238,6 +238,22 @@
         <p class="label cc-sub" data-i18n="planTitle"></p>
         <div id="plan-catalog" class="plan-grid"></div>
 
+        <form id="request-form" class="form hidden">
+          <p class="label" id="request-title"></p>
+          <p class="muted" id="request-pay" style="white-space:pre-line"></p>
+          <input id="request-note" type="text" maxlength="500">
+          <button id="request-send" type="submit" class="btn" data-i18n="reqSend"></button>
+          <button id="request-cancel" type="button" class="ghost" data-i18n="cancel"></button>
+        </form>
+
+        <p class="label cc-sub" data-i18n="reqMine"></p>
+        <ul id="request-list" class="notes"></ul>
+
+        <div id="admin-box" class="hidden">
+          <p class="label cc-sub" data-i18n="reqAdmin"></p>
+          <ul id="admin-list" class="notes"></ul>
+        </div>
+
         <form id="checkout-form" class="form hidden">
           <p class="label" id="checkout-title"></p>
           <input id="co-first" type="text" autocomplete="given-name" maxlength="60" data-i18n-ph="coFirst" required>

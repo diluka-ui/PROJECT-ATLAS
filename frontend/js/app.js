@@ -145,6 +145,7 @@ const I18N = {
     ccPlan: "Plan",
     storageFull: "Your cloud storage limit is reached.",
     upgrade: "Upgrade",
+    reqPlan: "Request plan", reqNote: "Note / payment reference (optional)", reqSend: "Send request", reqMine: "My plan requests", reqAdmin: "Admin: pending requests", reqCancel: "Cancel request", reqOk: "Approve", reqNo: "Reject", reqSure: "Confirm: {a} for {e}?", reqDone: "Done", reqDup: "You already have a pending request.", reqUntil: "Valid until", st_pending: "Pending", st_approved: "Approved", st_rejected: "Rejected", st_cancelled: "Cancelled",
     coTitle: "Upgrade to {plan}: LKR {price} every {n} month(s)",
     coFirst: "First name",
     coLast: "Last name",
@@ -162,7 +163,7 @@ const I18N = {
     planTitle: "Plans", planFree: "Free", planMonths: "{n} month(s)", planStorage: "Cloud storage",
     planAi: "AI counts", planUnlimited: "Unlimited (fair use)", planSecurity: "Security",
     planE2ee: "E2EE (planned)", planCurrent: "Current plan", planError: "Plans could not be loaded.",
-    planNote: "Pay by card with PayHere. Monthly AI and cloud file limits are active; E2EE is not yet.",
+    planNote: "Pay manually, then send a plan request. An admin approves it. E2EE is not yet.",
     ccEmailStatus: "Email",
     ccVerified: "Verified",
     ccNotVerified: "Not verified",
@@ -325,6 +326,7 @@ const I18N = {
     ccPlan: "සැලසුම",
     storageFull: "ඔබගේ cloud ගබඩා සීමාව පිරී ඇත.",
     upgrade: "උසස් කරන්න",
+    reqPlan: "Plan එක ඉල්ලන්න", reqNote: "සටහන / ගෙවීම් reference (අවශ්‍ය නම්)", reqSend: "ඉල්ලීම යවන්න", reqMine: "මගේ plan ඉල්ලීම්", reqAdmin: "Admin: බලාපොරොත්තු ඉල්ලීම්", reqCancel: "ඉල්ලීම අවලංගු කරන්න", reqOk: "අනුමත කරන්න", reqNo: "ප්‍රතික්ෂේප කරන්න", reqSure: "තහවුරු කරන්න: {e} — {a}?", reqDone: "හරි", reqDup: "බලාපොරොත්තු ඉල්ලීමක් දැනටමත් තියෙනවා.", reqUntil: "වලංගු දිනය", st_pending: "බලාපොරොත්තුවෙන්", st_approved: "අනුමතයි", st_rejected: "ප්‍රතික්ෂේපයි", st_cancelled: "අවලංගුයි",
     coTitle: "{plan} සඳහා උසස් කිරීම: මාස {n}කට රු. {price}",
     coFirst: "මුල් නම",
     coLast: "අවසන් නම",
@@ -342,7 +344,7 @@ const I18N = {
     planTitle: "සැලසුම්", planFree: "නොමිලේ", planMonths: "මාස {n}", planStorage: "Cloud ගබඩාව",
     planAi: "AI වාර ගණන", planUnlimited: "සීමා රහිත (සාධාරණ භාවිතය)", planSecurity: "ආරක්ෂාව",
     planE2ee: "E2EE (ඉදිරියට)", planCurrent: "දැනට පවතින සැලසුම", planError: "සැලසුම් පූරණය කළ නොහැකි විය.",
-    planNote: "PayHere හරහා කාඩ්පතෙන් ගෙවන්න. මාසික AI සහ cloud files සීමා ක්‍රියාත්මකයි; E2EE තාම නැත.",
+    planNote: "අතින් ගෙවා plan ඉල්ලීමක් යවන්න. Admin අනුමත කරයි. E2EE තාම නැත.",
     ccEmailStatus: "ඊමේල්",
     ccVerified: "තහවුරු කර ඇත",
     ccNotVerified: "තහවුරු කර නැත",
@@ -1156,11 +1158,26 @@ async function loadControlCenter() {
   try {
     const up = await sb
       .from("user_plans")
-      .select("plan_id")
+      .select("plan_id,expires_at,source")
       .eq("user_id", currentUser.id)
       .maybeSingle();
 
-    const planId = (!up.error && up.data && up.data.plan_id) || "free";
+    const exp = up.data && up.data.expires_at;
+    const grace = up.data && up.data.source === "payhere" ? 259200000 : 0;
+    const live = !exp || new Date(exp).getTime() + grace > Date.now();
+    const planId = (!up.error && up.data && live && up.data.plan_id) || "free";
+    ccData.expires = live ? exp : null;
+
+    const [mine, adm, pay] = await Promise.all([
+      sb.from("plan_requests").select("id,plan_id,status,created_at").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(5),
+      sb.rpc("is_billing_admin"),
+      sb.from("app_settings").select("value").eq("key", "payment_instructions").maybeSingle(),
+    ]);
+    ccData.requests = mine.data || [];
+    ccData.payText = (pay.data && pay.data.value) || "";
+    ccData.isAdmin = adm.data === true;
+    const q = ccData.isAdmin ? await sb.rpc("admin_list_plan_requests") : null;
+    ccData.queue = (q && q.data) || [];
 
     const pl = await sb
       .from("plans")
@@ -1294,12 +1311,12 @@ function renderPlanCatalog() {
       ccRow(t("planSecurity"), plan.security_tier === "e2ee" ? t("planE2ee") : "E2A")
     );
 
-    if (plan.price_lkr > 0 && ccData.planId === "free") {
+    if (plan.price_lkr > 0 && !(ccData.requests || []).some((r) => r.status === "pending")) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn";
-      btn.textContent = t("upgrade");
-      btn.addEventListener("click", () => openCheckout(plan));
+      btn.textContent = t("reqPlan");
+      btn.addEventListener("click", () => openRequest(plan));
       card.append(btn);
     }
 
@@ -1310,6 +1327,7 @@ function renderPlanCatalog() {
 function renderControlCenter() {
   renderBilling();
   renderPlanCatalog();
+  renderRequests();
 
   const list = $("cc-list");
   const devs = $("cc-devices");
@@ -1392,6 +1410,89 @@ function renderControlCenter() {
     }
 
     devs.appendChild(li);
+  });
+}
+
+// ---------- Manual plan requests ----------
+let requestPlan = null;
+
+function openRequest(plan) {
+  requestPlan = plan;
+  $("request-title").textContent = plan.name + " · LKR " + plan.price_lkr.toLocaleString("en-US") + " / " + t("planMonths", { n: plan.billing_period_months });
+  $("request-pay").textContent = ccData.payText;
+  $("request-note").placeholder = t("reqNote");
+  $("request-form").classList.remove("hidden");
+  $("request-form").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function closeRequest() {
+  requestPlan = null;
+  $("request-note").value = "";
+  $("request-form").classList.add("hidden");
+}
+
+$("request-cancel").addEventListener("click", closeRequest);
+
+$("request-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!currentUser || !requestPlan) return;
+  $("request-send").disabled = true;
+  const { error } = await sb.from("plan_requests").insert({
+    user_id: currentUser.id, plan_id: requestPlan.id, note: $("request-note").value.trim() || null,
+  });
+  $("request-send").disabled = false;
+  if (error) return notice(error.code === "23505" ? t("reqDup") : error.message);
+  closeRequest();
+  notice(t("reqDone"));
+  await loadControlCenter();
+});
+
+function reqButton(label, run) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "ghost small";
+  b.textContent = label;
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    const res = await run();
+    if (res && res.error) notice(res.error.message);
+    await loadControlCenter();
+  });
+  return b;
+}
+
+function renderRequests() {
+  const mine = $("request-list");
+  const queue = $("admin-list");
+  mine.innerHTML = "";
+  queue.innerHTML = "";
+  $("admin-box").classList.toggle("hidden", !(currentUser && ccData.isAdmin));
+  if (!currentUser) return closeRequest();
+
+  if (ccData.expires) mine.append(ccRow(t("reqUntil"), fmtDate(ccData.expires)));
+
+  (ccData.requests || []).forEach((r) => {
+    const plan = ccData.plans.find((p) => p.id === r.plan_id);
+    const li = ccRow((plan ? plan.name : r.plan_id) + " · " + fmtDate(r.created_at), t("st_" + r.status));
+    if (r.status === "pending") {
+      li.append(reqButton(t("reqCancel"), () =>
+        sb.from("plan_requests").update({ status: "cancelled" }).eq("id", r.id)));
+    }
+    mine.append(li);
+  });
+
+  if (!ccData.isAdmin) return;
+  (ccData.queue || []).forEach((r) => {
+    const li = ccRow(r.email + " → " + r.plan_name, "LKR " + r.price_lkr + " / " + t("planMonths", { n: r.months }));
+    const info = document.createElement("div");
+    info.className = "item-sub";
+    info.textContent = [r.note, r.current_plan, r.expires_at && fmtDate(r.expires_at)].filter(Boolean).join(" · ");
+    li.append(info);
+    [[true, t("reqOk")], [false, t("reqNo")]].forEach(([ok, label]) => {
+      li.append(reqButton(label, () => confirm(t("reqSure", { a: label, e: r.email }))
+        ? sb.rpc("admin_decide_plan_request", { p_id: r.id, p_approve: ok }) : null));
+    });
+    queue.append(li);
   });
 }
 

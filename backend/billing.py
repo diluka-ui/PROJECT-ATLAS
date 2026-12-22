@@ -173,18 +173,19 @@ async def process_notify(client, cfg, params):
         uid, plan_id = order["user_id"], order["plan_id"]
 
         if message_type in STOP_TYPES or status == "-3":
-            await _downgrade(client, cfg, uid, plan_id)
-            await _patch_order(client, cfg, order_id, {"status": "stopped"})
+            await _write(client, cfg, "POST", "rpc/payhere_stop", None, {
+                "p_order_id": order_id,
+                "p_payment_id": params.get("payment_id"),
+                "p_chargeback": status == "-3",
+            })
             return "stopped"
 
         if status == "2":
-            await _write(client, cfg, "POST", "user_plans", {"on_conflict": "user_id"}, {
-                "user_id": uid, "plan_id": plan_id, "updated_at": _now(),
-            }, prefer="resolution=merge-duplicates,return=minimal")
-            await _patch_order(client, cfg, order_id, {
-                "status": "active",
-                "payhere_payment_id": params.get("payment_id"),
-                "subscription_id": params.get("subscription_id"),
+            # One database transaction: locks the user, adds time, ignores repeated payment ids.
+            await _write(client, cfg, "POST", "rpc/payhere_apply", None, {
+                "p_order_id": order_id,
+                "p_payment_id": params.get("payment_id"),
+                "p_subscription_id": params.get("subscription_id"),
             })
             return "activated"
 
@@ -200,10 +201,3 @@ async def process_notify(client, cfg, params):
 async def _patch_order(client, cfg, order_id, body):
     body = {**body, "updated_at": _now()}
     await _write(client, cfg, "PATCH", "orders", {"order_id": f"eq.{order_id}"}, body)
-
-
-async def _downgrade(client, cfg, user_id, plan_id):
-    # Only if the user is still on the plan this order paid for.
-    await _write(client, cfg, "PATCH", "user_plans",
-                 {"user_id": f"eq.{user_id}", "plan_id": f"eq.{plan_id}"},
-                 {"plan_id": "free", "updated_at": _now()})
