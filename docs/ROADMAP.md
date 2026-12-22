@@ -26,7 +26,7 @@ Password reset by email code: Implemented + Tested + Deployed.
 | 6-digit Email OTP (signup verification, resend) | Implemented, Tested, Deployed |
 | Password reset with 6-digit email code | Implemented, Tested, Deployed |
 | New-device login alerts | Implemented, Deployed (alert email needs RESEND_API_KEY on Render; email not yet tested) |
-| Plan tiers data model: Free / Plus / Pro / Business / ATLAS ONE | Implemented (tables + read-only RLS; billing not built) |
+| Plan tiers data model: Free / Plus / Pro / Business / ATLAS ONE | Implemented (tables + read-only RLS); PayHere billing implemented, sandbox test pending |
 | Control Center dashboard (account, security, subscriptions, devices) | Implemented, Tested, Deployed (basic, on Profile page) |
 
 ### Phase B: Services that fit the Device-First design

@@ -26,7 +26,8 @@ Last updated: 2026-12-21
 | Notes export (.txt and .json, plaintext, with confirm warning) | Implemented, tested live, deployed |
 | Vault password change (Profile; re-encrypts notes + files in one IndexedDB transaction) | Implemented, tested live, deployed |
 | /summarize rate limit (per user: 10/hour, 30/day, env-configurable) | Deployed; normal summarize tested live, 429 path only unit-tested |
-| Plan tiers data model (plans, user_plans; Free/Plus/Pro/Business/ATLAS ONE) | Applied to Supabase 2026-12-22, RLS checked; no billing yet |
+| Plan tiers data model (plans, user_plans; Free/Plus/Pro/Business/ATLAS ONE) | Applied to Supabase 2026-12-22, RLS checked. Prices/limits live in plans (price_lkr, billing_period_months, storage, AI quota) |
+| PayHere billing (/billing/checkout, /billing/payhere/notify, orders table, Upgrade button on plan cards) | Implemented; unit-tested (signature, amount check, activate/stop) and browser-tested with mocks. SANDBOX test with real PayHere pending; stays OFF until PAYHERE_* + SUPABASE_SERVICE_KEY are set on Render |
 | Control Center (Profile: plan, email status, last sign-in, vault state, devices) | Implemented, tested live, deployed |
 | New-device login alerts (/device/register + devices table) | Device registration deployed and tested live; alert emails stay OFF until RESEND_API_KEY is set on Render (email sending not tested) |
 | Profile trigger + profile name edit | Implemented, tested |
@@ -50,6 +51,16 @@ Last updated: 2026-12-21
   Resend's test sender (onboarding@resend.dev) only delivers to the Resend account owner;
   to alert every user, verify a sending domain in Resend and set ALERT_FROM to it.
 - /health shows device_alerts_enabled (true once RESEND_API_KEY is set).
+- Billing env vars on Render (secrets, never in Git or chat): PAYHERE_MERCHANT_ID, PAYHERE_MERCHANT_SECRET,
+  SUPABASE_SERVICE_KEY (Supabase secret key; lets the backend write user_plans/orders).
+  PAYHERE_SANDBOX defaults to true; set it to false only after PayHere approves the live account.
+  Optional: SITE_URL, BACKEND_URL. /health shows billing_enabled and payhere_sandbox.
+- Billing rules: a Free user can buy one plan; recurrence = plans.billing_period_months, amount = plans.price_lkr
+  (change prices with SQL, no code change). The plan is set ONLY by the PayHere server notification after the
+  md5sig, order, amount and currency checks. RECURRING_STOPPED/COMPLETE or chargeback returns the user to Free.
+- Not built yet: self-service cancel, switching between paid plans, invoices. A merchant can cancel in the PayHere dashboard.
+- Database: database/orders.sql (applied). The orders table has RLS with no policies: only the backend can use it.
+- Setup steps: docs/PAYHERE_SETUP.md.
 - Database: database/plans_and_devices.sql (already applied). Plans are changed only from SQL/backend:
   clients can read their own user_plans row but cannot write it. Missing row = Free.
 - Change the Gemini model by editing GEMINI_MODEL on Render (no code push needed).
@@ -77,4 +88,5 @@ Last updated: 2026-12-21
 ## Next steps
 1. Set RESEND_API_KEY (+ verified domain) on Render, then test a new-device alert with a second browser.
 2. Optionally live-test the /summarize 429 limit (lower SUMMARIZE_PER_HOUR temporarily).
-3. Billing / payment provider for paid plans (open question), then Phase B services.
+3. PayHere sandbox test (docs/PAYHERE_SETUP.md), then live account approval and PAYHERE_SANDBOX=false.
+4. Self-service cancel (PayHere Subscription Manager API) and plan switching, then Phase B services.

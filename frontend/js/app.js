@@ -144,12 +144,25 @@ const I18N = {
     controlCenter: "Control Center",
     ccPlan: "Plan",
     storageFull: "Your cloud storage limit is reached.",
+    upgrade: "Upgrade",
+    coTitle: "Upgrade to {plan}: LKR {price} every {n} month(s)",
+    coFirst: "First name",
+    coLast: "Last name",
+    coPhone: "Phone (e.g. 0771234567)",
+    coAddress: "Address",
+    coCity: "City",
+    coNote: "You will be sent to PayHere to pay by card. Your card details never reach PROJECT-ATLAS. The plan is renewed automatically each period.",
+    coPay: "Continue to PayHere",
+    coWorking: "Preparing payment...",
+    billFailed: "Could not start the payment: ",
+    billReturn: "Back from PayHere. Your plan updates once the payment is confirmed (up to a minute).",
+    billCancelled: "Payment cancelled.",
     billTitle: "Usage and billing", billAi: "AI used this month", billStorage: "Cloud files used",
-    billPrice: "Plan price", billNone: "No payment has been taken. Online billing is not available yet.",
+    billPrice: "Plan price", billNone: "No payment has been taken yet.",
     planTitle: "Plans", planFree: "Free", planMonths: "{n} month(s)", planStorage: "Cloud storage",
     planAi: "AI counts", planUnlimited: "Unlimited (fair use)", planSecurity: "Security",
     planE2ee: "E2EE (planned)", planCurrent: "Current plan", planError: "Plans could not be loaded.",
-    planNote: "Upgrades are not available yet. Monthly AI and cloud file limits are active; E2EE is not yet.",
+    planNote: "Pay by card with PayHere. Monthly AI and cloud file limits are active; E2EE is not yet.",
     ccEmailStatus: "Email",
     ccVerified: "Verified",
     ccNotVerified: "Not verified",
@@ -311,12 +324,25 @@ const I18N = {
     controlCenter: "පාලන මධ්‍යස්ථානය",
     ccPlan: "සැලසුම",
     storageFull: "ඔබගේ cloud ගබඩා සීමාව පිරී ඇත.",
+    upgrade: "උසස් කරන්න",
+    coTitle: "{plan} සඳහා උසස් කිරීම: මාස {n}කට රු. {price}",
+    coFirst: "මුල් නම",
+    coLast: "අවසන් නම",
+    coPhone: "දුරකථනය (උදා: 0771234567)",
+    coAddress: "ලිපිනය",
+    coCity: "නගරය",
+    coNote: "කාඩ්පතෙන් ගෙවීමට ඔබව PayHere වෙත යොමු කෙරේ. ඔබේ කාඩ්පත් තොරතුරු කිසිදා PROJECT-ATLAS වෙත නොපැමිණේ. සැලසුම සෑම කාලයකටම ස්වයංක්‍රීයව අලුත් වේ.",
+    coPay: "PayHere වෙත ඉදිරියට",
+    coWorking: "ගෙවීම සූදානම් කරමින්...",
+    billFailed: "ගෙවීම අරඹන්න නොහැකි විය: ",
+    billReturn: "PayHere වෙතින් ආපසු ආවා. ගෙවීම තහවුරු වූ පසු ඔබේ සැලසුම යාවත්කාලීන වේ (තත්පර 60ක් පමණ).",
+    billCancelled: "ගෙවීම අවලංගු කළා.",
     billTitle: "භාවිතය සහ බිල්පත්", billAi: "මේ මාසයේ AI භාවිතය", billStorage: "Cloud files භාවිතය",
-    billPrice: "සැලසුමේ මිල", billNone: "කිසිදු ගෙවීමක් අය කර නැත. Online ගෙවීම් තාම නොමැත.",
+    billPrice: "සැලසුමේ මිල", billNone: "තවම කිසිදු ගෙවීමක් අය කර නැත.",
     planTitle: "සැලසුම්", planFree: "නොමිලේ", planMonths: "මාස {n}", planStorage: "Cloud ගබඩාව",
     planAi: "AI වාර ගණන", planUnlimited: "සීමා රහිත (සාධාරණ භාවිතය)", planSecurity: "ආරක්ෂාව",
     planE2ee: "E2EE (ඉදිරියට)", planCurrent: "දැනට පවතින සැලසුම", planError: "සැලසුම් පූරණය කළ නොහැකි විය.",
-    planNote: "සැලසුම් මාරු කිරීම තාම නොමැත. මාසික AI සහ cloud files සීමා ක්‍රියාත්මකයි; E2EE තාම නැත.",
+    planNote: "PayHere හරහා කාඩ්පතෙන් ගෙවන්න. මාසික AI සහ cloud files සීමා ක්‍රියාත්මකයි; E2EE තාම නැත.",
     ccEmailStatus: "ඊමේල්",
     ccVerified: "තහවුරු කර ඇත",
     ccNotVerified: "තහවුරු කර නැත",
@@ -989,6 +1015,7 @@ async function showView(session) {
 
   registerDevice(session);
   loadControlCenter();
+  showBillingReturn();
 }
 
 // ---------- Profile ----------
@@ -1267,6 +1294,15 @@ function renderPlanCatalog() {
       ccRow(t("planSecurity"), plan.security_tier === "e2ee" ? t("planE2ee") : "E2A")
     );
 
+    if (plan.price_lkr > 0 && ccData.planId === "free") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn";
+      btn.textContent = t("upgrade");
+      btn.addEventListener("click", () => openCheckout(plan));
+      card.append(btn);
+    }
+
     box.append(card);
   });
 }
@@ -1357,6 +1393,112 @@ function renderControlCenter() {
 
     devs.appendChild(li);
   });
+}
+
+// ---------- Upgrade with PayHere ----------
+let checkoutPlan = null;
+
+function openCheckout(plan) {
+  checkoutPlan = plan;
+
+  $("checkout-title").textContent = t("coTitle", {
+    plan: plan.name,
+    price: plan.price_lkr.toLocaleString("en-US"),
+    n: plan.billing_period_months,
+  });
+
+  const parts = ($("profile-name").value || "").trim().split(/\s+/);
+  $("co-first").value = parts[0] || "";
+  $("co-last").value = parts.slice(1).join(" ");
+
+  $("checkout-form").classList.remove("hidden");
+  $("checkout-form").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+$("co-cancel").addEventListener("click", () => {
+  checkoutPlan = null;
+  $("checkout-form").classList.add("hidden");
+});
+
+$("checkout-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!currentUser || !checkoutPlan) return;
+
+  const button = $("co-pay");
+  button.disabled = true;
+  notice(t("coWorking"));
+
+  try {
+    const { data } = await sb.auth.getSession();
+    const token = data && data.session && data.session.access_token;
+
+    if (!token) throw new Error("Not logged in");
+
+    const res = await fetch(API_URL + "/billing/checkout", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: JSON.stringify({
+        plan_id: checkoutPlan.id,
+        first_name: $("co-first").value.trim(),
+        last_name: $("co-last").value.trim(),
+        phone: $("co-phone").value.trim(),
+        address: $("co-address").value.trim(),
+        city: $("co-city").value.trim(),
+      }),
+    });
+
+    const out = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      const detail = Array.isArray(out.detail) ? "Invalid details" : out.detail;
+      throw new Error(detail || "HTTP " + res.status);
+    }
+
+    // Hand the signed fields to PayHere. The card is entered on PayHere's own page.
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = out.action;
+
+    Object.keys(out.fields).forEach((name) => {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = name;
+      input.value = out.fields[name];
+      form.appendChild(input);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+
+  } catch (err) {
+    notice(t("billFailed") + errText(err));
+    button.disabled = false;
+  }
+});
+
+// Back from PayHere: the plan changes when PayHere's server notification arrives.
+// Read the flag at start, show the message once the user is signed in (showView clears notices).
+const billingReturn = new URLSearchParams(location.search).get("billing");
+let billingReturnShown = false;
+
+if (billingReturn) history.replaceState(null, "", location.pathname);
+
+function showBillingReturn() {
+  if (!billingReturn || billingReturnShown) return;
+  billingReturnShown = true;
+
+  if (billingReturn === "return") {
+    notice(t("billReturn"));
+    [4000, 12000, 30000].forEach((ms) =>
+      setTimeout(() => { if (currentUser) loadControlCenter(); }, ms)
+    );
+  } else {
+    notice(t("billCancelled"));
+  }
 }
 
 // ---------- Change vault password ----------

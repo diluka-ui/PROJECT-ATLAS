@@ -4,8 +4,12 @@ import os
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
+from urllib.parse import parse_qs
+
+import billing
 import devices
 from ratelimit import RateLimiter
 
@@ -33,7 +37,31 @@ device_limiter = RateLimiter([(30, 3600)])
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
 ALERT_FROM = os.environ.get("ALERT_FROM", "PROJECT-ATLAS <onboarding@resend.dev>")
 
-app = FastAPI(title="PROJECT-ATLAS API", version="0.3.0")
+# PayHere billing. Everything stays off until all three secrets are set on Render.
+# PAYHERE_SANDBOX defaults to true: no real money moves until you set it to false.
+PAYHERE_MERCHANT_ID = os.environ.get("PAYHERE_MERCHANT_ID", "")
+PAYHERE_MERCHANT_SECRET = os.environ.get("PAYHERE_MERCHANT_SECRET", "")
+SUPABASE_SERVICE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "")
+PAYHERE_SANDBOX = os.environ.get("PAYHERE_SANDBOX", "true").strip().lower() != "false"
+SITE_URL = os.environ.get("SITE_URL", "https://diluka-ui.github.io/PROJECT-ATLAS/")
+BACKEND_URL = os.environ.get("BACKEND_URL", "https://project-atlas-wniz.onrender.com").rstrip("/")
+BILLING = (
+    billing.Config(
+        merchant_id=PAYHERE_MERCHANT_ID,
+        merchant_secret=PAYHERE_MERCHANT_SECRET,
+        sandbox=PAYHERE_SANDBOX,
+        supabase_url=SUPABASE_URL,
+        service_key=SUPABASE_SERVICE_KEY,
+        notify_url=BACKEND_URL + "/billing/payhere/notify",
+        return_url=SITE_URL + "?billing=return",
+        cancel_url=SITE_URL + "?billing=cancel",
+    )
+    if PAYHERE_MERCHANT_ID and PAYHERE_MERCHANT_SECRET and SUPABASE_SERVICE_KEY
+    else None
+)
+checkout_limiter = RateLimiter([(5, 3600)])
+
+app = FastAPI(title="PROJECT-ATLAS API", version="0.4.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -88,6 +116,8 @@ def health():
         "model": GEMINI_MODEL,
         "gemini_key_set": bool(GEMINI_API_KEY),
         "device_alerts_enabled": bool(RESEND_API_KEY),
+        "billing_enabled": BILLING is not None,
+        "payhere_sandbox": PAYHERE_SANDBOX,
     }
 
 
@@ -195,3 +225,59 @@ async def device_register(
         queued = True
 
     return {"new": result["new"], "alert_queued": queued}
+
+
+class CheckoutRequest(BaseModel):
+    plan_id: str = Field(pattern=r"^[a-z_]{2,30}$")
+    first_name: str = Field(min_length=1, max_length=60)
+    last_name: str = Field(min_length=1, max_length=60)
+    phone: str = Field(pattern=r"^\+?[0-9][0-9 \-]{6,19}$")
+    address: str = Field(min_length=3, max_length=200)
+    city: str = Field(min_length=2, max_length=60)
+
+
+@app.post("/billing/checkout")
+async def billing_checkout(body: CheckoutRequest, user=Depends(current_user)):
+    if BILLING is None:
+        raise HTTPException(status_code=503, detail="Online billing is not available yet.")
+
+    allowed, retry = checkout_limiter.check(user["id"])
+    if not allowed:
+        raise HTTPException(status_code=429, detail="Too many attempts. Try again later.",
+                            headers={"Retry-After": str(retry)})
+
+    customer = body.model_dump()
+    async with httpx.AsyncClient(timeout=20) as client:
+        result = await billing.create_checkout(client, BILLING, user, customer, body.plan_id)
+
+    errors = {
+        "plan_unavailable": (400, "This plan cannot be purchased."),
+        "already_paid": (409, "You already have a paid plan."),
+        "db": (502, "Could not start the payment. Please try again."),
+    }
+    if "error" in result:
+        code, detail = errors[result["error"]]
+        raise HTTPException(status_code=code, detail=detail)
+    return result
+
+
+@app.post("/billing/payhere/notify")
+async def payhere_notify(request: Request):
+    """Server-to-server callback from PayHere. Trusted only after the md5sig check."""
+    if BILLING is None:
+        return PlainTextResponse("billing disabled", status_code=503)
+
+    raw = await request.body()
+    if len(raw) > 20000:
+        return PlainTextResponse("too large", status_code=413)
+
+    params = {k: v[0] for k, v in parse_qs(raw.decode("utf-8", "replace")).items()}
+    async with httpx.AsyncClient(timeout=20) as client:
+        outcome = await billing.process_notify(client, BILLING, params)
+
+    log.info("PayHere notify order=%s outcome=%s", params.get("order_id", "?")[:40], outcome)
+    if outcome == "bad_signature":
+        return PlainTextResponse("invalid", status_code=400)
+    if outcome == "error":
+        return PlainTextResponse("retry", status_code=500)  # let PayHere retry later
+    return PlainTextResponse("OK")

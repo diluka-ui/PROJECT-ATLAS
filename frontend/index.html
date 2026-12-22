@@ -237,6 +237,18 @@
 
         <p class="label cc-sub" data-i18n="planTitle"></p>
         <div id="plan-catalog" class="plan-grid"></div>
+
+        <form id="checkout-form" class="form hidden">
+          <p class="label" id="checkout-title"></p>
+          <input id="co-first" type="text" autocomplete="given-name" maxlength="60" data-i18n-ph="coFirst" required>
+          <input id="co-last" type="text" autocomplete="family-name" maxlength="60" data-i18n-ph="coLast" required>
+          <input id="co-phone" type="tel" autocomplete="tel" maxlength="20" pattern="\+?[0-9][0-9 \-]{6,19}" data-i18n-ph="coPhone" required>
+          <input id="co-address" type="text" autocomplete="street-address" maxlength="200" minlength="3" data-i18n-ph="coAddress" required>
+          <input id="co-city" type="text" autocomplete="address-level2" maxlength="60" minlength="2" data-i18n-ph="coCity" required>
+          <p class="muted" data-i18n="coNote"></p>
+          <button id="co-pay" type="submit" class="btn" data-i18n="coPay"></button>
+          <button id="co-cancel" type="button" class="ghost" data-i18n="cancel"></button>
+        </form>
         <p class="muted" data-i18n="planNote"></p>
 
         <p class="label cc-sub" data-i18n="devices"></p>
