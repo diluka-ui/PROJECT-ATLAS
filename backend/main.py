@@ -63,6 +63,23 @@ async def current_user(authorization: str = Header(default="")):
     return r.json()
 
 
+async def ai_quota(authorization: str, consume: bool) -> bool:
+    """Check (or count) this user's monthly AI quota. The database enforces the plan limit."""
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            r = await client.post(
+                f"{SUPABASE_URL}/rest/v1/rpc/ai_quota",
+                headers={"Authorization": f"Bearer {authorization[7:]}", "apikey": SUPABASE_KEY},
+                json={"p_consume": consume},
+            )
+        if r.status_code == 200:
+            return r.json() is True
+        log.error("Quota check HTTP %s", r.status_code)
+    except (httpx.HTTPError, ValueError) as e:
+        log.error("Quota check failed: %s", type(e).__name__)
+    raise HTTPException(status_code=503, detail="Could not check your AI quota. Please try again.")
+
+
 @app.get("/health")
 def health():
     return {
@@ -75,7 +92,11 @@ def health():
 
 
 @app.post("/summarize")
-async def summarize(body: SummarizeRequest, user=Depends(current_user)):
+async def summarize(
+    body: SummarizeRequest,
+    authorization: str = Header(default=""),
+    user=Depends(current_user),
+):
     if not GEMINI_API_KEY:
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not set on the server")
 
@@ -87,6 +108,9 @@ async def summarize(body: SummarizeRequest, user=Depends(current_user)):
             detail=f"Too many AI requests. Please try again in about {minutes} minute(s).",
             headers={"Retry-After": str(retry)},
         )
+
+    if not await ai_quota(authorization, False):
+        raise HTTPException(status_code=429, detail="You have used all AI requests for this month.")
 
     lang = "Sinhala" if body.language == "si" else "English"
     prompt = (
@@ -119,6 +143,10 @@ async def summarize(body: SummarizeRequest, user=Depends(current_user)):
         summary = r.json()["candidates"][0]["content"]["parts"][0]["text"]
     except (KeyError, IndexError, ValueError):
         raise HTTPException(status_code=502, detail="AI returned no result")
+    try:
+        await ai_quota(authorization, True)
+    except HTTPException:
+        pass  # Already logged; do not lose a summary the user waited for.
     return {"summary": summary}
 
 
