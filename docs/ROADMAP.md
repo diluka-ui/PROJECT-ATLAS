@@ -8,7 +8,7 @@ Items marked Planned are not implemented yet. Completed items are marked in the 
 Auth, Email confirmation with 6-digit OTP (custom SMTP, resend), Device Vault, Notes, Files,
 encrypted cloud backup, AI summarize (Render + Gemini), Light/Dark, English/Sinhala.
 These are Implemented + Tested + Deployed.
-Password reset by email code: Implemented (not yet tested live or deployed).
+Password reset by email code: Implemented + Tested + Deployed.
 
 ## Rules for adding roadmap items
 1. Do not change the existing architecture (Device-First storage, Supabase, FastAPI, GitHub Pages).
@@ -24,7 +24,7 @@ Password reset by email code: Implemented (not yet tested live or deployed).
 | System email (atlas.service.worker@gmail.com) as sender for auth email | Planned |
 | Custom SMTP for Supabase Auth (a dedicated transactional provider is still recommended for production) | Implemented, Tested, Deployed |
 | 6-digit Email OTP (signup verification, resend) | Implemented, Tested, Deployed |
-| Password reset with 6-digit email code | Implemented (live test and deploy pending) |
+| Password reset with 6-digit email code | Implemented, Tested, Deployed |
 | New-device login alerts | Planned |
 | Plan tiers data model: Free / Plus / Pro / Business / ATLAS ONE | Planned |
 | Control Center dashboard (account, security, subscriptions, devices) | Planned |
