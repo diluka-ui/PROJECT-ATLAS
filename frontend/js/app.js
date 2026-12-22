@@ -143,10 +143,12 @@ const I18N = {
 
     controlCenter: "Control Center",
     ccPlan: "Plan",
+    billTitle: "Usage and billing", billAi: "AI used this month", billStorage: "Cloud files used",
+    billPrice: "Plan price", billNone: "No payment has been taken. Online billing is not available yet.",
     planTitle: "Plans", planFree: "Free", planMonths: "{n} month(s)", planStorage: "Cloud storage",
     planAi: "AI counts", planUnlimited: "Unlimited (fair use)", planSecurity: "Security",
     planE2ee: "E2EE (planned)", planCurrent: "Current plan", planError: "Plans could not be loaded.",
-    planNote: "Upgrades are not available yet. Plan limits and E2EE are not active yet.",
+    planNote: "Upgrades are not available yet. Monthly AI limits are active; storage limits and E2EE are not yet.",
     ccEmailStatus: "Email",
     ccVerified: "Verified",
     ccNotVerified: "Not verified",
@@ -307,10 +309,12 @@ const I18N = {
 
     controlCenter: "පාලන මධ්‍යස්ථානය",
     ccPlan: "සැලසුම",
+    billTitle: "භාවිතය සහ බිල්පත්", billAi: "මේ මාසයේ AI භාවිතය", billStorage: "Cloud files භාවිතය",
+    billPrice: "සැලසුමේ මිල", billNone: "කිසිදු ගෙවීමක් අය කර නැත. Online ගෙවීම් තාම නොමැත.",
     planTitle: "සැලසුම්", planFree: "නොමිලේ", planMonths: "මාස {n}", planStorage: "Cloud ගබඩාව",
     planAi: "AI වාර ගණන", planUnlimited: "සීමා රහිත (සාධාරණ භාවිතය)", planSecurity: "ආරක්ෂාව",
     planE2ee: "E2EE (ඉදිරියට)", planCurrent: "දැනට පවතින සැලසුම", planError: "සැලසුම් පූරණය කළ නොහැකි විය.",
-    planNote: "සැලසුම් මාරු කිරීම තාම නොමැත. සැලසුම් සීමා සහ E2EE තාම ක්‍රියාත්මක නැත.",
+    planNote: "සැලසුම් මාරු කිරීම තාම නොමැත. මාසික AI සීමාව ක්‍රියාත්මකයි; ගබඩා සීමා සහ E2EE තාම නැත.",
     ccEmailStatus: "ඊමේල්",
     ccVerified: "තහවුරු කර ඇත",
     ccNotVerified: "තහවුරු කර නැත",
@@ -1056,7 +1060,7 @@ $("password-form").addEventListener("submit", async (e) => {
 });
 
 // ---------- Control Center & devices ----------
-const ccData = { plan: null, planId: null, plans: [], devices: [], loaded: false };
+const ccData = { plan: null, planId: null, plans: [], aiUsed: null, bytes: null, devices: [], loaded: false };
 let deviceCallAt = 0;
 
 function getDeviceId() {
@@ -1145,6 +1149,20 @@ async function loadControlCenter() {
     ccData.planId = up.error ? null : planId;
     ccData.plans = all.error ? [] : all.data || [];
 
+    // Month boundary in Sri Lanka time (UTC+5:30), matching the database.
+    const month = new Date(Date.now() + 19800000).toISOString().slice(0, 7) + "-01";
+    const use = await sb
+      .from("ai_usage")
+      .select("used")
+      .eq("user_id", currentUser.id)
+      .eq("month", month)
+      .maybeSingle();
+    ccData.aiUsed = use.error ? null : (use.data ? use.data.used : 0);
+
+    const files = await sb.storage.from(BUCKET).list(currentUser.id, { limit: 1000 });
+    ccData.bytes = files.error ? null
+      : files.data.reduce((sum, f) => sum + ((f.metadata && f.metadata.size) || 0), 0);
+
     const dv = await sb
       .from("devices")
       .select("device_id,label,last_seen")
@@ -1177,6 +1195,29 @@ function ccRow(key, value) {
 
 function fmtDate(value) {
   return value ? new Date(value).toLocaleString() : "-";
+}
+
+function renderBilling() {
+  const list = $("billing-list");
+  if (!list) return;
+
+  list.innerHTML = "";
+  const plan = ccData.plans.find((p) => p.id === ccData.planId);
+  if (!currentUser || !plan) return;
+
+  const price = plan.price_lkr
+    ? "LKR " + plan.price_lkr.toLocaleString("en-US") + " / " +
+      t("planMonths", { n: plan.billing_period_months })
+    : t("planFree");
+  const limit = plan.ai_unlimited ? t("planUnlimited") : plan.ai_request_limit;
+  const gb = Number((plan.storage_limit_bytes / 1073741824).toFixed(1));
+
+  list.append(
+    ccRow(t("billPrice"), price),
+    ccRow(t("billAi"), (ccData.aiUsed ?? "-") + " / " + limit),
+    ccRow(t("billStorage"),
+      (ccData.bytes === null ? "-" : (ccData.bytes / 1048576).toFixed(2) + " MB") + " / " + gb + " GB")
+  );
 }
 
 function renderPlanCatalog() {
@@ -1229,6 +1270,7 @@ function renderPlanCatalog() {
 }
 
 function renderControlCenter() {
+  renderBilling();
   renderPlanCatalog();
 
   const list = $("cc-list");
