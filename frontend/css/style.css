@@ -500,6 +500,32 @@ textarea:focus {
   word-break: break-word;
 }
 
+/* Control Center */
+.cc-sub {
+  margin-top: 14px;
+}
+
+.cc-key {
+  color: var(--muted);
+}
+
+.cc-val {
+  font-weight: 700;
+  color: var(--gold-light);
+  text-align: right;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
 /* Profile */
 .avatar {
   width: 72px;

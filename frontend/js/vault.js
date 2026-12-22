@@ -139,6 +139,74 @@ const Vault = (() => {
       salt = meta.salt;
     },
 
+    // Re-encrypts notes and files with a key from a new password and a new salt.
+    // Everything is written in ONE IndexedDB transaction: it all succeeds or nothing changes.
+    // Items that cannot be decrypted with the current key are kept untouched (counted as skipped).
+    async changePassword(oldPass, newPass) {
+      if (!key || !db) throw new Error("Vault is locked");
+
+      const meta = await tx("meta", "readonly", (s) => s.get("vault"));
+      if (!meta) throw new Error("No vault");
+
+      const oldKey = await deriveKey(oldPass, unb64(meta.salt));
+      try {
+        if ((await decryptWith(oldKey, meta.check)) !== "atlas-vault-ok") throw new Error();
+      } catch (e) {
+        throw new Error("Wrong vault password");
+      }
+
+      const newSaltBytes = crypto.getRandomValues(new Uint8Array(16));
+      const newKey = await deriveKey(newPass, newSaltBytes);
+      const newCheck = await encryptWith(newKey, "atlas-vault-ok");
+
+      const noteRows = (await tx("notes", "readonly", (s) => s.getAll())) || [];
+      const fileRows = (await tx("files", "readonly", (s) => s.getAll())) || [];
+
+      let skipped = 0;
+      const notes = [];
+      for (const r of noteRows) {
+        try {
+          const plain = await decryptWith(oldKey, r);
+          notes.push({ ...r, ...(await encryptWith(newKey, plain)) });
+        } catch (e) {
+          skipped++;
+          notes.push(r);
+        }
+      }
+
+      const files = [];
+      for (const r of fileRows) {
+        try {
+          const metaText = await decryptWith(oldKey, r.meta);
+          const plain = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: unb64(r.iv) }, oldKey, r.data
+          );
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, newKey, plain);
+          files.push({ ...r, meta: await encryptWith(newKey, metaText), iv: b64(iv), data });
+        } catch (e) {
+          skipped++;
+          files.push(r);
+        }
+      }
+
+      const newSalt = b64(newSaltBytes);
+
+      await new Promise((resolve, reject) => {
+        const t = db.transaction(["meta", "notes", "files"], "readwrite");
+        t.objectStore("meta").put({ salt: newSalt, check: newCheck }, "vault");
+        notes.forEach((n) => t.objectStore("notes").put(n));
+        files.forEach((f) => t.objectStore("files").put(f));
+        t.oncomplete = () => resolve();
+        t.onerror = () => reject(t.error);
+        t.onabort = () => reject(t.error || new Error("Vault update was cancelled"));
+      });
+
+      key = newKey;
+      salt = newSalt;
+      return { notes: notes.length, files: files.length, skipped };
+    },
+
     lock() {
       key = null;
       salt = null;

@@ -140,6 +140,34 @@ const I18N = {
     wrongCurrentPassword: "Current password is incorrect.",
     passwordSame: "New password must be different from the current one.",
     passwordChanged: "Password changed.",
+
+    controlCenter: "Control Center",
+    ccPlan: "Plan",
+    ccEmailStatus: "Email",
+    ccVerified: "Verified",
+    ccNotVerified: "Not verified",
+    ccMemberSince: "Member since",
+    ccLastSignIn: "Last sign-in",
+    ccVault: "Vault",
+    devices: "Devices that signed in",
+    thisDevice: "This device",
+    noDevices: "No devices recorded yet.",
+    devicesHint: "You get an email when a new device signs in. A removed device triggers an alert again if it signs in later.",
+    removeDevice: "Remove device",
+    removeDeviceConfirm: "Remove this device from the list?",
+    deviceRemoved: "Device removed.",
+    lastSeen: "Last seen",
+
+    vaultPwTitle: "Change vault password",
+    vaultPwHint: "Re-encrypts all notes and files on this device. Unlock the vault first. Cloud backups made earlier still need the OLD password, so make a new backup afterwards.",
+    currentVaultPassword: "Current vault password",
+    newVaultPassword: "New vault password (min 8)",
+    changeVaultPassword: "Change vault password",
+    vaultPwConfirm: "Re-encrypt all notes and files with the new vault password? If you forget it, your data cannot be recovered.",
+    vaultPwSame: "New vault password must be different.",
+    vaultPwWorking: "Re-encrypting your data...",
+    vaultPwChanged: "Vault password changed. Make a new cloud backup: older backups still need the old password.",
+    vaultPwSkipped: " Items that could not be read were left unchanged: {n}",
   },
 
   si: {
@@ -272,6 +300,34 @@ const I18N = {
     wrongCurrentPassword: "වත්මන් මුරපදය වැරදියි.",
     passwordSame: "නව මුරපදය වත්මන් මුරපදයට වඩා වෙනස් විය යුතුය.",
     passwordChanged: "මුරපදය වෙනස් කළා.",
+
+    controlCenter: "පාලන මධ්‍යස්ථානය",
+    ccPlan: "සැලසුම",
+    ccEmailStatus: "ඊමේල්",
+    ccVerified: "තහවුරු කර ඇත",
+    ccNotVerified: "තහවුරු කර නැත",
+    ccMemberSince: "සාමාජිකත්වය ආරම්භය",
+    ccLastSignIn: "අවසන් ඇතුල් වීම",
+    ccVault: "ගබඩාව",
+    devices: "ඇතුල් වූ උපාංග",
+    thisDevice: "මෙම උපාංගය",
+    noDevices: "තවම උපාංග සටහන් වී නැත.",
+    devicesHint: "නව උපාංගයකින් ඇතුල් වූ විට ඊමේල් එකක් ලැබේ. ඉවත් කළ උපාංගයක් පසුව ඇතුල් වුවහොත් නැවත ඇඟවීමක් යයි.",
+    removeDevice: "උපාංගය ඉවත් කරන්න",
+    removeDeviceConfirm: "මෙම උපාංගය ලැයිස්තුවෙන් ඉවත් කරන්නද?",
+    deviceRemoved: "උපාංගය ඉවත් කළා.",
+    lastSeen: "අවසන් වරට",
+
+    vaultPwTitle: "ගබඩා මුරපදය වෙනස් කරන්න",
+    vaultPwHint: "මෙම උපාංගයේ සියලු සටහන් සහ ගොනු නැවත සංකේතනය කරයි. පළමුව ගබඩාව විවෘත කරන්න. කලින් කළ වලාකුළු උපස්ථ සඳහා තවමත් පරණ මුරපදය අවශ්‍යයි, ඒ නිසා පසුව අලුත් උපස්ථයක් කරන්න.",
+    currentVaultPassword: "වත්මන් ගබඩා මුරපදය",
+    newVaultPassword: "නව ගබඩා මුරපදය (අවම 8)",
+    changeVaultPassword: "ගබඩා මුරපදය වෙනස් කරන්න",
+    vaultPwConfirm: "සියලු සටහන් සහ ගොනු නව ගබඩා මුරපදයෙන් නැවත සංකේතනය කරන්නද? එය අමතක වුවහොත් දත්ත ප්‍රතිසාධනය කළ නොහැක.",
+    vaultPwSame: "නව ගබඩා මුරපදය වෙනස් විය යුතුය.",
+    vaultPwWorking: "ඔබේ දත්ත නැවත සංකේතනය කරමින්...",
+    vaultPwChanged: "ගබඩා මුරපදය වෙනස් කළා. අලුත් වලාකුළු උපස්ථයක් කරන්න: පරණ උපස්ථවලට තවමත් පරණ මුරපදය අවශ්‍යයි.",
+    vaultPwSkipped: " කියවිය නොහැකි වූ අයිතම නොවෙනස්ව තබා ඇත: {n}",
   },
 };
 
@@ -372,6 +428,7 @@ function applyI18n() {
 
   setNoteFormMode();
   updateHome();
+  renderControlCenter();
 }
 
 document.querySelectorAll('[data-action="theme"]').forEach((b) => {
@@ -851,6 +908,8 @@ function showPage(name) {
   });
 
   window.scrollTo(0, 0);
+
+  if (name === "profile" && currentUser) loadControlCenter();
 }
 
 document.querySelectorAll(".nav-btn").forEach((b) => {
@@ -913,6 +972,9 @@ async function showView(session) {
 
   showPage("home");
   await refreshVaultUI();
+
+  registerDevice(session);
+  loadControlCenter();
 }
 
 // ---------- Profile ----------
@@ -981,6 +1043,245 @@ $("password-form").addEventListener("submit", async (e) => {
 
   } finally {
     passwordChangeBusy = false;
+    if (button) button.disabled = false;
+  }
+});
+
+// ---------- Control Center & devices ----------
+const ccData = { plan: null, devices: [], loaded: false };
+let deviceCallAt = 0;
+
+function getDeviceId() {
+  let id = load("atlas-device");
+
+  if (!id || !/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+    id = crypto.randomUUID();
+    store("atlas-device", id);
+    // No usable storage: skip device tracking instead of raising false alerts.
+    if (load("atlas-device") !== id) return null;
+  }
+
+  return id;
+}
+
+function deviceLabel() {
+  const ua = navigator.userAgent || "";
+
+  const browser =
+    /Edg\//.test(ua) ? "Edge" :
+    /OPR\/|Opera/.test(ua) ? "Opera" :
+    /Firefox\//.test(ua) ? "Firefox" :
+    /Chrome\//.test(ua) ? "Chrome" :
+    /Safari\//.test(ua) ? "Safari" : "Browser";
+
+  const os =
+    /Android/.test(ua) ? "Android" :
+    /iPhone|iPad|iPod/.test(ua) ? "iOS" :
+    /Windows/.test(ua) ? "Windows" :
+    /Mac OS X|Macintosh/.test(ua) ? "macOS" :
+    /Linux/.test(ua) ? "Linux" : "unknown OS";
+
+  return browser + " on " + os;
+}
+
+// Fire and forget: the backend may be asleep (Render Free), so never block the UI.
+async function registerDevice(session) {
+  try {
+    const id = getDeviceId();
+    if (!id || !session || !session.access_token) return;
+    if (Date.now() - deviceCallAt < 60 * 60 * 1000) return;
+    deviceCallAt = Date.now();
+
+    const res = await fetch(API_URL + "/device/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + session.access_token,
+      },
+      body: JSON.stringify({ device_id: id, label: deviceLabel() }),
+    });
+
+    if (!res.ok) throw new Error("HTTP " + res.status);
+
+    loadControlCenter();
+  } catch (e) {
+    deviceCallAt = 0;
+  }
+}
+
+async function loadControlCenter() {
+  if (!currentUser) return;
+
+  try {
+    const up = await sb
+      .from("user_plans")
+      .select("plan_id")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    const planId = (!up.error && up.data && up.data.plan_id) || "free";
+
+    const pl = await sb
+      .from("plans")
+      .select("name")
+      .eq("id", planId)
+      .maybeSingle();
+
+    ccData.plan = (!pl.error && pl.data && pl.data.name) || planId;
+
+    const dv = await sb
+      .from("devices")
+      .select("device_id,label,last_seen")
+      .order("last_seen", { ascending: false });
+
+    ccData.devices = dv.error ? [] : dv.data || [];
+    ccData.loaded = true;
+
+  } catch (e) {
+    ccData.loaded = false;
+  }
+
+  renderControlCenter();
+}
+
+function ccRow(key, value) {
+  const li = document.createElement("li");
+
+  const k = document.createElement("span");
+  k.className = "cc-key";
+  k.textContent = key;
+
+  const v = document.createElement("span");
+  v.className = "cc-val";
+  v.textContent = value;
+
+  li.append(k, v);
+  return li;
+}
+
+function fmtDate(value) {
+  return value ? new Date(value).toLocaleString() : "-";
+}
+
+function renderControlCenter() {
+  const list = $("cc-list");
+  const devs = $("cc-devices");
+
+  if (!list || !devs) return;
+
+  list.innerHTML = "";
+  devs.innerHTML = "";
+
+  if (!currentUser) return;
+
+  list.append(
+    ccRow(t("ccPlan"), ccData.plan || "-"),
+    ccRow(
+      t("ccEmailStatus"),
+      currentUser.email_confirmed_at ? t("ccVerified") : t("ccNotVerified")
+    ),
+    ccRow(t("ccMemberSince"), currentUser.created_at
+      ? new Date(currentUser.created_at).toLocaleDateString() : "-"),
+    ccRow(t("ccLastSignIn"), fmtDate(currentUser.last_sign_in_at)),
+    ccRow(t("ccVault"), Vault.isUnlocked() ? t("unlocked") : t("locked"))
+  );
+
+  if (!ccData.devices.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = t("noDevices");
+    devs.appendChild(li);
+    return;
+  }
+
+  const mine = load("atlas-device");
+
+  ccData.devices.forEach((d) => {
+    const li = document.createElement("li");
+    const main = document.createElement("div");
+    main.className = "item-main";
+
+    const title = document.createElement("div");
+    title.className = "item-title";
+    title.textContent = d.label || "Unknown device";
+
+    const isMine = mine && d.device_id === mine;
+
+    if (isMine) {
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = t("thisDevice");
+      title.appendChild(badge);
+    }
+
+    const sub = document.createElement("div");
+    sub.className = "item-sub";
+    sub.textContent = t("lastSeen") + ": " + fmtDate(d.last_seen);
+
+    main.append(title, sub);
+    li.appendChild(main);
+
+    if (!isMine) {
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+
+      actions.append(
+        iconBtn(ICONS.trash, t("removeDevice"), "del", async () => {
+          if (!confirm(t("removeDeviceConfirm"))) return;
+
+          const { error } = await sb
+            .from("devices")
+            .delete()
+            .eq("device_id", d.device_id);
+
+          if (error) return notice(error.message);
+
+          notice(t("deviceRemoved"));
+          await loadControlCenter();
+        })
+      );
+
+      li.appendChild(actions);
+    }
+
+    devs.appendChild(li);
+  });
+}
+
+// ---------- Change vault password ----------
+$("vault-pw-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!currentUser) return;
+
+  if (!Vault.isUnlocked()) return notice(t("unlockFirst"));
+
+  const current = $("vpw-current").value;
+  const next = $("vpw-new").value;
+
+  if (next.length < 8) return notice(t("vaultPassShort"));
+  if (next === current) return notice(t("vaultPwSame"));
+  if (!confirm(t("vaultPwConfirm"))) return;
+
+  const button = e.submitter || e.target.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+
+  notice(t("vaultPwWorking"));
+
+  try {
+    const res = await Vault.changePassword(current, next);
+
+    e.target.reset();
+
+    notice(
+      t("vaultPwChanged") +
+      (res.skipped ? t("vaultPwSkipped", { n: res.skipped }) : "")
+    );
+
+  } catch (err) {
+    notice(errText(err));
+
+  } finally {
     if (button) button.disabled = false;
   }
 });

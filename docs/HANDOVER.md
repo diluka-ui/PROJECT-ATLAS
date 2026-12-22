@@ -24,6 +24,11 @@ Last updated: 2026-12-21
 | Password reset via 6-digit email code (Forgot password) | Implemented, tested live, deployed |
 | Change account password (Profile page, asks current password) | Implemented, tested live, deployed |
 | Notes export (.txt and .json, plaintext, with confirm warning) | Implemented, tested live, deployed |
+| Vault password change (Profile; re-encrypts notes + files in one IndexedDB transaction) | Implemented; browser test with real vault passed, live test and deploy pending |
+| /summarize rate limit (per user: 10/hour, 30/day, env-configurable) | Implemented; limiter unit-tested, endpoint not yet run (deploy pending) |
+| Plan tiers data model (plans, user_plans; Free/Plus/Pro/Business/ATLAS ONE) | Applied to Supabase 2026-12-22, RLS checked; no billing yet |
+| Control Center (Profile: plan, email status, last sign-in, vault state, devices) | Implemented; browser test with mocked Supabase passed, live test pending |
+| New-device login alerts (/device/register + devices table) | Implemented; logic unit-tested. Emails stay OFF until RESEND_API_KEY is set on Render |
 | Profile trigger + profile name edit | Implemented, tested |
 | Device Vault (IndexedDB + AES-GCM) | Implemented, tested |
 | Notes: title, search, edit, pin | Implemented, tested |
@@ -39,6 +44,14 @@ Last updated: 2026-12-21
 
 ## Configuration (no secrets here)
 - Render env vars: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, GEMINI_API_KEY, GEMINI_MODEL.
+  Optional: SUMMARIZE_PER_HOUR (default 10), SUMMARIZE_PER_DAY (default 30),
+  RESEND_API_KEY + ALERT_FROM (new-device alert emails; alerts are disabled without the key).
+- Render Free blocks outbound SMTP, so alert emails go through the Resend HTTP API.
+  Resend's test sender (onboarding@resend.dev) only delivers to the Resend account owner;
+  to alert every user, verify a sending domain in Resend and set ALERT_FROM to it.
+- /health shows device_alerts_enabled (true once RESEND_API_KEY is set).
+- Database: database/plans_and_devices.sql (already applied). Plans are changed only from SQL/backend:
+  clients can read their own user_plans row but cannot write it. Missing row = Free.
 - Change the Gemini model by editing GEMINI_MODEL on Render (no code push needed).
   gemini-2.5-flash-lite was rejected by Google for new users; gemini-3.5-flash-lite works.
 - Supabase Site URL: https://diluka-ui.github.io/PROJECT-ATLAS/ ; signup uses emailRedirectTo.
@@ -62,5 +75,7 @@ Last updated: 2026-12-21
 3. Confirm Render instance type is Free.
 
 ## Next steps
-1. Optional features: vault password change, new-device login alerts.
-2. Add a rate limit on /summarize before public launch.
+1. Deploy backend (Render auto-deploys on push) and check /health shows version 0.3.0.
+2. Live-test: vault password change, Control Center, /summarize 429 after the limit, device registration.
+3. Set RESEND_API_KEY (+ verified domain) on Render, then test a new-device alert with a second browser.
+4. Billing / payment provider for paid plans (open question), then Phase B services.

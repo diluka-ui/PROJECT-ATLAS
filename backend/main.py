@@ -2,9 +2,12 @@ import logging
 import os
 
 import httpx
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+import devices
+from ratelimit import RateLimiter
 
 log = logging.getLogger("atlas")
 
@@ -20,7 +23,17 @@ ALLOWED_ORIGINS = [
     if o.strip()
 ]
 
-app = FastAPI(title="PROJECT-ATLAS API", version="0.2.1")
+# Rate limits (per logged-in user). Override on Render with env vars.
+SUMMARIZE_PER_HOUR = int(os.environ.get("SUMMARIZE_PER_HOUR", "10"))
+SUMMARIZE_PER_DAY = int(os.environ.get("SUMMARIZE_PER_DAY", "30"))
+summarize_limiter = RateLimiter([(SUMMARIZE_PER_HOUR, 3600), (SUMMARIZE_PER_DAY, 86400)])
+device_limiter = RateLimiter([(30, 3600)])
+
+# New-device alert emails (Resend HTTP API). Alerts stay off until the key is set.
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+ALERT_FROM = os.environ.get("ALERT_FROM", "PROJECT-ATLAS <onboarding@resend.dev>")
+
+app = FastAPI(title="PROJECT-ATLAS API", version="0.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -57,6 +70,7 @@ def health():
         "service": "PROJECT-ATLAS",
         "model": GEMINI_MODEL,
         "gemini_key_set": bool(GEMINI_API_KEY),
+        "device_alerts_enabled": bool(RESEND_API_KEY),
     }
 
 
@@ -64,6 +78,15 @@ def health():
 async def summarize(body: SummarizeRequest, user=Depends(current_user)):
     if not GEMINI_API_KEY:
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not set on the server")
+
+    allowed, retry = summarize_limiter.check(user["id"])
+    if not allowed:
+        minutes = max(1, (retry + 59) // 60)
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many AI requests. Please try again in about {minutes} minute(s).",
+            headers={"Retry-After": str(retry)},
+        )
 
     lang = "Sinhala" if body.language == "si" else "English"
     prompt = (
@@ -97,3 +120,50 @@ async def summarize(body: SummarizeRequest, user=Depends(current_user)):
     except (KeyError, IndexError, ValueError):
         raise HTTPException(status_code=502, detail="AI returned no result")
     return {"summary": summary}
+
+
+class DeviceRequest(BaseModel):
+    device_id: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9-]+$")
+    label: str = Field(default="Unknown device", max_length=200)
+
+
+async def _send_device_alert(to_email: str, label: str, ip: str):
+    subject, text = devices.build_alert(label, ip)
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            ok = await devices.send_email(client, RESEND_API_KEY, ALERT_FROM, to_email, subject, text)
+        if not ok:
+            log.error("Device alert email was not accepted by the provider")
+    except httpx.HTTPError as e:
+        log.error("Device alert email failed: %s", type(e).__name__)
+
+
+@app.post("/device/register")
+async def device_register(
+    body: DeviceRequest,
+    request: Request,
+    background: BackgroundTasks,
+    authorization: str = Header(default=""),
+    user=Depends(current_user),
+):
+    allowed, retry = device_limiter.check(user["id"])
+    if not allowed:
+        raise HTTPException(status_code=429, detail="Too many requests", headers={"Retry-After": str(retry)})
+
+    label = devices.clean_label(body.label)
+    token = authorization[7:]
+    async with httpx.AsyncClient(timeout=15) as client:
+        result = await devices.register(
+            client, SUPABASE_URL, SUPABASE_KEY, token, user["id"], body.device_id, label
+        )
+    if result["status"] != "ok":
+        raise HTTPException(status_code=502, detail="Could not save device")
+
+    queued = False
+    if result["alert"] and RESEND_API_KEY and user.get("email"):
+        ip = (request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+              or (request.client.host if request.client else ""))
+        background.add_task(_send_device_alert, user["email"], label, ip)
+        queued = True
+
+    return {"new": result["new"], "alert_queued": queued}
