@@ -23,7 +23,7 @@ Last updated: 2026-12-21
 | 6-digit Email OTP signup verification + resend (60 s cooldown) | Implemented, tested, deployed |
 | Password reset via 6-digit email code (Forgot password) | Implemented, tested live, deployed |
 | Change account password (Profile page, asks current password) | Implemented, tested live, deployed |
-| Notes export (.txt and .json, plaintext, with confirm warning) | Implemented; browser test with real vault passed, live test and deploy pending |
+| Notes export (.txt and .json, plaintext, with confirm warning) | Implemented, tested live, deployed |
 | Profile trigger + profile name edit | Implemented, tested |
 | Device Vault (IndexedDB + AES-GCM) | Implemented, tested |
 | Notes: title, search, edit, pin | Implemented, tested |
@@ -62,6 +62,5 @@ Last updated: 2026-12-21
 3. Confirm Render instance type is Free.
 
 ## Next steps
-1. Live-test Notes export, then mark Tested/Deployed.
-2. Optional features: vault password change, new-device login alerts.
-3. Add a rate limit on /summarize before public launch.
+1. Optional features: vault password change, new-device login alerts.
+2. Add a rate limit on /summarize before public launch.
