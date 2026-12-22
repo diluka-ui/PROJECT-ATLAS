@@ -143,12 +143,13 @@ const I18N = {
 
     controlCenter: "Control Center",
     ccPlan: "Plan",
+    storageFull: "Your cloud storage limit is reached.",
     billTitle: "Usage and billing", billAi: "AI used this month", billStorage: "Cloud files used",
     billPrice: "Plan price", billNone: "No payment has been taken. Online billing is not available yet.",
     planTitle: "Plans", planFree: "Free", planMonths: "{n} month(s)", planStorage: "Cloud storage",
     planAi: "AI counts", planUnlimited: "Unlimited (fair use)", planSecurity: "Security",
     planE2ee: "E2EE (planned)", planCurrent: "Current plan", planError: "Plans could not be loaded.",
-    planNote: "Upgrades are not available yet. Monthly AI limits are active; storage limits and E2EE are not yet.",
+    planNote: "Upgrades are not available yet. Monthly AI and cloud file limits are active; E2EE is not yet.",
     ccEmailStatus: "Email",
     ccVerified: "Verified",
     ccNotVerified: "Not verified",
@@ -309,12 +310,13 @@ const I18N = {
 
     controlCenter: "පාලන මධ්‍යස්ථානය",
     ccPlan: "සැලසුම",
+    storageFull: "ඔබගේ cloud ගබඩා සීමාව පිරී ඇත.",
     billTitle: "භාවිතය සහ බිල්පත්", billAi: "මේ මාසයේ AI භාවිතය", billStorage: "Cloud files භාවිතය",
     billPrice: "සැලසුමේ මිල", billNone: "කිසිදු ගෙවීමක් අය කර නැත. Online ගෙවීම් තාම නොමැත.",
     planTitle: "සැලසුම්", planFree: "නොමිලේ", planMonths: "මාස {n}", planStorage: "Cloud ගබඩාව",
     planAi: "AI වාර ගණන", planUnlimited: "සීමා රහිත (සාධාරණ භාවිතය)", planSecurity: "ආරක්ෂාව",
     planE2ee: "E2EE (ඉදිරියට)", planCurrent: "දැනට පවතින සැලසුම", planError: "සැලසුම් පූරණය කළ නොහැකි විය.",
-    planNote: "සැලසුම් මාරු කිරීම තාම නොමැත. මාසික AI සීමාව ක්‍රියාත්මකයි; ගබඩා සීමා සහ E2EE තාම නැත.",
+    planNote: "සැලසුම් මාරු කිරීම තාම නොමැත. මාසික AI සහ cloud files සීමා ක්‍රියාත්මකයි; E2EE තාම නැත.",
     ccEmailStatus: "ඊමේල්",
     ccVerified: "තහවුරු කර ඇත",
     ccNotVerified: "තහවුරු කර නැත",
@@ -1807,7 +1809,11 @@ $("files-backup-btn").addEventListener("click", async () => {
           }
         );
 
-      if (error) throw error;
+      if (error) {
+        // The database rejects uploads that would pass the plan's storage limit.
+        if (/row-level security/i.test(error.message || "")) throw new Error(t("storageFull"));
+        throw error;
+      }
 
       n++;
     }
