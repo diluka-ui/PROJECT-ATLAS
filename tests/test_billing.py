@@ -35,6 +35,8 @@ class FakeDB:
             "orders": [],
         }
         self.headers_seen = []
+        self.rpc_calls = []
+        self.rpc_status = 204
 
     def _rows(self, table, params):
         rows = self.tables[table]
@@ -52,6 +54,10 @@ class FakeDB:
     async def request(self, method, url, params=None, headers=None, json=None):
         self.headers_seen.append(headers)
         table = url.rsplit("/", 1)[1]
+        if url.endswith(("/rpc/payhere_apply", "/rpc/payhere_stop")):
+            # The rules live in the database functions; here we only record what Python asks for.
+            self.rpc_calls.append((table, json))
+            return Resp(self.rpc_status)
         if method == "POST":
             if params and params.get("on_conflict"):
                 key = params["on_conflict"]
@@ -117,15 +123,19 @@ def test_checkout_rejects_free_missing_and_already_paid():
     assert db.tables["orders"] == []
 
 
-def test_notify_success_activates_plan_once():
+def test_notify_success_calls_payhere_apply():
     db = FakeDB()
     order = checkout(db)["fields"]["order_id"]
     assert run(billing.process_notify(db, CFG, notify(order))) == "activated"
-    assert db.tables["user_plans"] == [{"user_id": "u1", "plan_id": "plus", "updated_at": db.tables["user_plans"][0]["updated_at"]}]
-    assert db.tables["orders"][0]["status"] == "active" and db.tables["orders"][0]["subscription_id"] == "S1"
-    # a later monthly installment must not create a second row
-    assert run(billing.process_notify(db, CFG, notify(order, message_type="RECURRING_INSTALLMENT_SUCCESS"))) == "activated"
-    assert len(db.tables["user_plans"]) == 1
+    assert db.rpc_calls == [("payhere_apply", {"p_order_id": order, "p_payment_id": "P1", "p_subscription_id": "S1"})]
+    assert db.tables["user_plans"] == []  # Python never writes plans directly
+
+
+def test_notify_database_failure_asks_payhere_to_retry():
+    db = FakeDB()
+    order = checkout(db)["fields"]["order_id"]
+    db.rpc_status = 500
+    assert run(billing.process_notify(db, CFG, notify(order))) == "error"
 
 
 def test_notify_rejects_forgery_and_tampering():
@@ -136,7 +146,7 @@ def test_notify_rejects_forgery_and_tampering():
     # valid signature but a cheaper amount than the order: refuse
     assert run(billing.process_notify(db, CFG, notify(order, payhere_amount="1.00"))) == "amount_mismatch"
     assert run(billing.process_notify(db, CFG, notify("ATLAS-unknown"))) == "unknown_order"
-    assert db.tables["user_plans"] == []
+    assert db.tables["user_plans"] == [] and db.rpc_calls == []
 
 
 def test_failed_payment_does_not_activate():
@@ -146,17 +156,13 @@ def test_failed_payment_does_not_activate():
     assert db.tables["user_plans"] == [] and db.tables["orders"][0]["status"] == "failed"
 
 
-def test_stop_downgrades_only_matching_plan():
+def test_stop_and_chargeback_call_payhere_stop():
     db = FakeDB()
     order = checkout(db)["fields"]["order_id"]
-    run(billing.process_notify(db, CFG, notify(order)))
-    # user moved to another plan meanwhile: stopping the old subscription must not touch it
-    db.tables["user_plans"][0]["plan_id"] = "pro"
     assert run(billing.process_notify(db, CFG, notify(order, message_type="RECURRING_STOPPED"))) == "stopped"
-    assert db.tables["user_plans"][0]["plan_id"] == "pro"
-    db.tables["user_plans"][0]["plan_id"] = "plus"
-    run(billing.process_notify(db, CFG, notify(order, message_type="RECURRING_STOPPED")))
-    assert db.tables["user_plans"][0]["plan_id"] == "free"
+    assert run(billing.process_notify(db, CFG, notify(order, status_code="-3"))) == "stopped"
+    assert [(name, body["p_chargeback"]) for name, body in db.rpc_calls] == [
+        ("payhere_stop", False), ("payhere_stop", True)]
 
 
 def test_live_action_url_and_legacy_key_header():
