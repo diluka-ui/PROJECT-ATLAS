@@ -125,6 +125,14 @@ const I18N = {
     passwordShort: "Password must be at least 8 characters.",
     passwordUpdated: "Password updated. Please log in.",
     backToLogin: "Back to login",
+
+    changePassword: "Change account password",
+    changePasswordHint: "This is your login password, not your vault password.",
+    currentPassword: "Current password",
+    updatePassword: "Update password",
+    wrongCurrentPassword: "Current password is incorrect.",
+    passwordSame: "New password must be different from the current one.",
+    passwordChanged: "Password changed.",
   },
 
   si: {
@@ -242,6 +250,14 @@ const I18N = {
     passwordShort: "මුරපදය අවම අකුරු 8ක් විය යුතුය.",
     passwordUpdated: "මුරපදය යාවත්කාලීන කළා. දැන් ඇතුල් වන්න.",
     backToLogin: "ඇතුල් වීමට ආපසු",
+
+    changePassword: "ගිණුම් මුරපදය වෙනස් කරන්න",
+    changePasswordHint: "මෙය ඔබේ ඇතුල් වීමේ මුරපදයයි, ගබඩා (vault) මුරපදය නොවේ.",
+    currentPassword: "වත්මන් මුරපදය",
+    updatePassword: "මුරපදය යාවත්කාලීන කරන්න",
+    wrongCurrentPassword: "වත්මන් මුරපදය වැරදියි.",
+    passwordSame: "නව මුරපදය වත්මන් මුරපදයට වඩා වෙනස් විය යුතුය.",
+    passwordChanged: "මුරපදය වෙනස් කළා.",
   },
 };
 
@@ -908,6 +924,53 @@ $("profile-form").addEventListener("submit", async (e) => {
   notice(t("nameUpdated"));
 });
 
+// ---------- Change account password ----------
+// Re-checking the current password signs in again, which fires auth events;
+// ignore them so the app does not jump back to Home.
+let passwordChangeBusy = false;
+
+$("password-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  if (!currentUser) return;
+
+  const current = $("pw-current").value;
+  const next = $("pw-new").value;
+
+  if (next.length < 8) return notice(t("passwordShort"));
+  if (next === current) return notice(t("passwordSame"));
+
+  const button = e.submitter || e.target.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+
+  passwordChangeBusy = true;
+  notice(t("saving"));
+
+  try {
+    const check = await sb.auth.signInWithPassword({
+      email: currentUser.email,
+      password: current,
+    });
+
+    if (check.error) {
+      return notice(t("wrongCurrentPassword"));
+    }
+
+    const { error } = await sb.auth.updateUser({ password: next });
+    if (error) throw error;
+
+    e.target.reset();
+    notice(t("passwordChanged"));
+
+  } catch (error) {
+    notice(error.message || String(error));
+
+  } finally {
+    passwordChangeBusy = false;
+    if (button) button.disabled = false;
+  }
+});
+
 // ---------- Icons ----------
 const SVG_OPEN =
   '<svg viewBox="0 0 24 24" width="18" height="18" fill="';
@@ -1532,7 +1595,7 @@ $("ai-btn").addEventListener("click", async () => {
 
 // ---------- Start ----------
 sb.auth.onAuthStateChange((_event, session) => {
-  if (recoveryActive) return;
+  if (recoveryActive || passwordChangeBusy) return;
   setTimeout(() => showView(session), 0);
 });
 

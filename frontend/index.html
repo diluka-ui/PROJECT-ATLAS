@@ -220,6 +220,16 @@
       </div>
 
       <div class="card">
+        <p class="label" data-i18n="changePassword"></p>
+        <p class="muted" data-i18n="changePasswordHint"></p>
+        <form id="password-form" class="form">
+          <input id="pw-current" type="password" autocomplete="current-password" data-i18n-ph="currentPassword" required>
+          <input id="pw-new" type="password" autocomplete="new-password" minlength="8" data-i18n-ph="newPassword" required>
+          <button type="submit" class="btn" data-i18n="updatePassword"></button>
+        </form>
+      </div>
+
+      <div class="card">
         <p class="label" data-i18n="settings"></p>
         <div class="tools">
           <button type="button" class="ghost small" data-action="theme"></button>
