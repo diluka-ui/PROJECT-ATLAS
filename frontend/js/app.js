@@ -112,6 +112,19 @@ const I18N = {
     wrongVault: "Wrong vault password.",
     wrongBackupPass: "Wrong password for this backup.",
     deleteConfirm: "Delete this item?",
+
+    forgotPassword: "Forgot password?",
+    resetTitle: "Reset password",
+    resetInstruction: "Enter your account email. We will send a 6-digit code.",
+    sendResetCode: "Send code",
+    sendingCode: "Sending code...",
+    resetCodeSent: "If this email has an account, a code has been sent.",
+    resetCodeInstruction: "Enter the 6-digit code and your new password.",
+    newPassword: "New password (min 8)",
+    setNewPassword: "Set new password",
+    passwordShort: "Password must be at least 8 characters.",
+    passwordUpdated: "Password updated. Please log in.",
+    backToLogin: "Back to login",
   },
 
   si: {
@@ -216,6 +229,19 @@ const I18N = {
     wrongVault: "ගබඩා මුරපදය වැරදියි.",
     wrongBackupPass: "මෙම උපස්ථයට මුරපදය වැරදියි.",
     deleteConfirm: "මෙය මකන්නද?",
+
+    forgotPassword: "මුරපදය අමතකද?",
+    resetTitle: "මුරපදය යළි සකසන්න",
+    resetInstruction: "ඔබේ ගිණුමේ ඊමේල් ලිපිනය ඇතුළත් කරන්න. ඉලක්කම් 6ක කේතයක් එවනු ඇත.",
+    sendResetCode: "කේතය යවන්න",
+    sendingCode: "කේතය යවමින්...",
+    resetCodeSent: "මෙම ඊමේල් ලිපිනයට ගිණුමක් තිබේ නම් කේතයක් යැව්වා.",
+    resetCodeInstruction: "ඉලක්කම් 6ක කේතය සහ ඔබේ නව මුරපදය ඇතුළත් කරන්න.",
+    newPassword: "නව මුරපදය (අවම 8)",
+    setNewPassword: "නව මුරපදය සකසන්න",
+    passwordShort: "මුරපදය අවම අකුරු 8ක් විය යුතුය.",
+    passwordUpdated: "මුරපදය යාවත්කාලීන කළා. දැන් ඇතුල් වන්න.",
+    backToLogin: "ඇතුල් වීමට ආපසු",
   },
 };
 
@@ -305,6 +331,12 @@ function applyI18n() {
   if ($("otp-view") && !$("otp-view").classList.contains("hidden")) {
     $("resend-otp-btn").textContent = resendSeconds > 0
       ? t("resendWait", { n: resendSeconds })
+      : t("resendCode");
+  }
+
+  if ($("reset-view") && !$("reset-view").classList.contains("hidden")) {
+    $("reset-resend-btn").textContent = resetSeconds > 0
+      ? t("resendWait", { n: resetSeconds })
       : t("resendCode");
   }
 
@@ -553,6 +585,200 @@ $("resend-otp-btn").addEventListener("click", async () => {
 $("back-register-btn").addEventListener("click", () => {
   hideOtpView();
   notice("");
+});
+
+// ---------- Password reset (email code) ----------
+// While the reset is in progress the recovery code signs the user in, so
+// onAuthStateChange must not open the app until the new password is saved.
+let recoveryActive = false;
+let recoveryVerified = false;
+let resetEmail = "";
+let resetTimer = null;
+let resetSeconds = 0;
+
+function stopResetTimer() {
+  clearInterval(resetTimer);
+  resetTimer = null;
+  resetSeconds = 0;
+}
+
+function startResetTimer(seconds) {
+  stopResetTimer();
+
+  resetSeconds = seconds;
+  const button = $("reset-resend-btn");
+
+  button.disabled = true;
+  button.textContent = t("resendWait", { n: resetSeconds });
+
+  resetTimer = setInterval(() => {
+    resetSeconds--;
+
+    if (resetSeconds <= 0) {
+      stopResetTimer();
+      button.disabled = false;
+      button.textContent = t("resendCode");
+      return;
+    }
+
+    button.textContent = t("resendWait", { n: resetSeconds });
+  }, 1000);
+}
+
+function showResetView() {
+  $("login-form").classList.add("hidden");
+  $("register-form").classList.add("hidden");
+  $("otp-view").classList.add("hidden");
+  document.querySelector(".tabs").classList.add("hidden");
+
+  $("reset-email").value = $("login-email").value.trim();
+  $("reset-email-form").classList.remove("hidden");
+  $("reset-code-form").classList.add("hidden");
+  $("reset-view").classList.remove("hidden");
+
+  notice("");
+}
+
+function hideResetView() {
+  stopResetTimer();
+
+  $("reset-view").classList.add("hidden");
+  $("reset-code-form").reset();
+  $("reset-code-form").classList.add("hidden");
+  $("reset-email-form").classList.remove("hidden");
+
+  $("login-form").classList.remove("hidden");
+  $("register-form").classList.add("hidden");
+  document.querySelector(".tabs").classList.remove("hidden");
+
+  document.querySelectorAll(".tab[data-tab]").forEach((x) => {
+    x.classList.toggle("active", x.dataset.tab === "login");
+  });
+
+  notice("");
+}
+
+async function sendResetCode(email) {
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: SITE_URL,
+  });
+
+  if (error) throw error;
+
+  resetEmail = email;
+  $("reset-email-shown").textContent = email;
+  $("reset-email-form").classList.add("hidden");
+  $("reset-code-form").classList.remove("hidden");
+  $("reset-code").focus();
+
+  startResetTimer(60);
+  notice(t("resetCodeSent"));
+}
+
+$("forgot-btn").addEventListener("click", showResetView);
+
+$("reset-email-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = $("reset-email").value.trim();
+  const button = e.submitter || e.target.querySelector('button[type="submit"]');
+
+  if (button) button.disabled = true;
+  notice(t("sendingCode"));
+
+  try {
+    await sendResetCode(email);
+  } catch (error) {
+    notice(error.message || String(error));
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
+
+$("reset-resend-btn").addEventListener("click", async () => {
+  if (!resetEmail) return;
+
+  const button = $("reset-resend-btn");
+  button.disabled = true;
+  notice(t("sendingCode"));
+
+  try {
+    await sendResetCode(resetEmail);
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = t("resendCode");
+    notice(error.message || String(error));
+  }
+});
+
+$("reset-code-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const token = $("reset-code").value.trim();
+  const password = $("reset-new-password").value;
+
+  if (!/^\d{6}$/.test(token)) return notice(t("otpInvalid"));
+  if (password.length < 8) return notice(t("passwordShort"));
+
+  const button = e.submitter || e.target.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+
+  recoveryActive = true;
+
+  try {
+    // The code is single-use: if saving the password fails, a retry
+    // skips verification and only calls updateUser again.
+    if (!recoveryVerified) {
+      const { error } = await sb.auth.verifyOtp({
+        email: resetEmail,
+        token,
+        type: "recovery",
+      });
+
+      if (error) throw error;
+      recoveryVerified = true;
+    }
+
+    const { error: updateError } = await sb.auth.updateUser({ password });
+    if (updateError) throw updateError;
+
+    const email = resetEmail;
+
+    recoveryActive = false;
+    recoveryVerified = false;
+    resetEmail = "";
+
+    hideResetView();
+    await sb.auth.signOut();
+
+    $("login-email").value = email;
+    $("login-password").value = "";
+    notice(t("passwordUpdated"));
+
+  } catch (error) {
+    if (!recoveryVerified) recoveryActive = false;
+
+    const message = error.message || String(error);
+
+    notice(!recoveryVerified && /expired|invalid|otp|token/i.test(message)
+      ? t("otpExpired")
+      : message);
+
+  } finally {
+    if (button) button.disabled = false;
+  }
+});
+
+$("reset-back-btn").addEventListener("click", async () => {
+  const wasVerified = recoveryVerified;
+
+  recoveryActive = false;
+  recoveryVerified = false;
+  resetEmail = "";
+
+  hideResetView();
+
+  if (wasVerified) await sb.auth.signOut();
 });
 
 // Login
@@ -1306,6 +1532,7 @@ $("ai-btn").addEventListener("click", async () => {
 
 // ---------- Start ----------
 sb.auth.onAuthStateChange((_event, session) => {
+  if (recoveryActive) return;
   setTimeout(() => showView(session), 0);
 });
 

@@ -32,6 +32,7 @@
         <input id="login-email" type="email" data-i18n-ph="email" required>
         <input id="login-password" type="password" data-i18n-ph="password" required>
         <button type="submit" class="btn" data-i18n="login"></button>
+        <button id="forgot-btn" type="button" class="ghost" data-i18n="forgotPassword"></button>
       </form>
 
       <form id="register-form" class="form hidden">
@@ -66,6 +67,40 @@
 
         <button id="resend-otp-btn" type="button" class="ghost otp-resend" data-i18n="resendCode" disabled></button>
         <button id="back-register-btn" type="button" class="ghost otp-back" data-i18n="backToRegister"></button>
+      </section>
+
+      <!-- Password reset (email code) -->
+      <section id="reset-view" class="hidden" aria-live="polite">
+        <h2 class="otp-title" data-i18n="resetTitle"></h2>
+
+        <form id="reset-email-form" class="form">
+          <p class="muted center otp-description" data-i18n="resetInstruction"></p>
+          <input id="reset-email" type="email" data-i18n-ph="email" required>
+          <button type="submit" class="btn" data-i18n="sendResetCode"></button>
+        </form>
+
+        <form id="reset-code-form" class="form hidden">
+          <p class="muted center otp-description" data-i18n="resetCodeInstruction"></p>
+          <p id="reset-email-shown" class="otp-email"></p>
+          <input
+            id="reset-code"
+            class="otp-code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            minlength="6"
+            data-i18n-ph="otpCode"
+            aria-label="6-digit verification code"
+            required
+          >
+          <input id="reset-new-password" type="password" autocomplete="new-password" minlength="8" data-i18n-ph="newPassword" required>
+          <button type="submit" class="btn" data-i18n="setNewPassword"></button>
+          <button id="reset-resend-btn" type="button" class="ghost" disabled></button>
+        </form>
+
+        <button id="reset-back-btn" type="button" class="ghost otp-back" data-i18n="backToLogin"></button>
       </section>
 
       <div class="tools">

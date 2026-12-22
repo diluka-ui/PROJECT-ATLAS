@@ -19,7 +19,9 @@ Last updated: 2026-12-21
 ## Status
 | Item | Status |
 |---|---|
-| Supabase Auth (register, login, logout, confirm email) | Implemented, tested |
+| Supabase Auth (register, login, logout) | Implemented, tested |
+| 6-digit Email OTP signup verification + resend (60 s cooldown) | Implemented, tested, deployed |
+| Password reset via 6-digit email code (Forgot password) | Implemented; logic checked with a mocked Supabase client, live test and deploy pending |
 | Profile trigger + profile name edit | Implemented, tested |
 | Device Vault (IndexedDB + AES-GCM) | Implemented, tested |
 | Notes: title, search, edit, pin | Implemented, tested |
@@ -31,14 +33,15 @@ Last updated: 2026-12-21
 | GitHub Pages deploy | Deployed |
 | Render backend (/health, /summarize) | Deployed, tested |
 | Gemini summarize (gemini-3.5-flash-lite) | Tested, working |
-| Confirm-email link on deployed URL | NOT tested (Supabase email rate limit) |
-| Custom SMTP | Not started (needed before public launch) |
+| Custom SMTP | Implemented, tested (auth email rate limit raised to 30) |
 
 ## Configuration (no secrets here)
 - Render env vars: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, GEMINI_API_KEY, GEMINI_MODEL.
 - Change the Gemini model by editing GEMINI_MODEL on Render (no code push needed).
   gemini-2.5-flash-lite was rejected by Google for new users; gemini-3.5-flash-lite works.
 - Supabase Site URL: https://diluka-ui.github.io/PROJECT-ATLAS/ ; signup uses emailRedirectTo.
+- Auth email templates must print the code, not a link: "Confirm signup" and "Reset Password" both need {{ .Token }}.
+  The frontend verifies with verifyOtp type "signup" and "recovery".
 - GitHub Pages workflow needs permissions: actions: read, contents: read, pages: write, id-token: write.
   If a deploy fails with "No artifacts named github-pages", use Re-run all jobs.
 - Never commit API keys. GitHub push protection blocked one earlier attempt (key was pasted into main.py).
@@ -47,7 +50,7 @@ Last updated: 2026-12-21
 - Vault password forgotten = notes, files and backups unrecoverable.
 - Clearing browser data loses device data unless a backup exists.
 - Deleting locally does not delete cloud backups.
-- Supabase default email sender has a very low hourly limit.
+- Gmail-style SMTP has low daily limits; use a transactional provider (e.g. Resend) before public launch.
 - Large single-paste edits in Acode can truncate; deliver big files as downloads and cp them in Termux.
 - GitHub token (termux-atlas) expires 2027-01-19 (needs Contents + Workflows write).
 
@@ -57,6 +60,6 @@ Last updated: 2026-12-21
 3. Confirm Render instance type is Free.
 
 ## Next steps
-1. Custom SMTP (e.g. Resend) and confirm-email link test.
-2. Optional features: password change, vault password change, notes export.
+1. Live-test password reset (set {{ .Token }} in the Reset Password template first), then mark it Tested/Deployed.
+2. Optional features: password change, vault password change, notes export, new-device login alerts.
 3. Add a rate limit on /summarize before public launch.
