@@ -143,6 +143,10 @@ const I18N = {
 
     controlCenter: "Control Center",
     ccPlan: "Plan",
+    planTitle: "Plans", planFree: "Free", planMonths: "{n} month(s)", planStorage: "Cloud storage",
+    planAi: "AI counts", planUnlimited: "Unlimited (fair use)", planSecurity: "Security",
+    planE2ee: "E2EE (planned)", planCurrent: "Current plan", planError: "Plans could not be loaded.",
+    planNote: "Upgrades are not available yet. Plan limits and E2EE are not active yet.",
     ccEmailStatus: "Email",
     ccVerified: "Verified",
     ccNotVerified: "Not verified",
@@ -303,6 +307,10 @@ const I18N = {
 
     controlCenter: "පාලන මධ්‍යස්ථානය",
     ccPlan: "සැලසුම",
+    planTitle: "සැලසුම්", planFree: "නොමිලේ", planMonths: "මාස {n}", planStorage: "Cloud ගබඩාව",
+    planAi: "AI වාර ගණන", planUnlimited: "සීමා රහිත (සාධාරණ භාවිතය)", planSecurity: "ආරක්ෂාව",
+    planE2ee: "E2EE (ඉදිරියට)", planCurrent: "දැනට පවතින සැලසුම", planError: "සැලසුම් පූරණය කළ නොහැකි විය.",
+    planNote: "සැලසුම් මාරු කිරීම තාම නොමැත. සැලසුම් සීමා සහ E2EE තාම ක්‍රියාත්මක නැත.",
     ccEmailStatus: "ඊමේල්",
     ccVerified: "තහවුරු කර ඇත",
     ccNotVerified: "තහවුරු කර නැත",
@@ -1048,7 +1056,7 @@ $("password-form").addEventListener("submit", async (e) => {
 });
 
 // ---------- Control Center & devices ----------
-const ccData = { plan: null, devices: [], loaded: false };
+const ccData = { plan: null, planId: null, plans: [], devices: [], loaded: false };
 let deviceCallAt = 0;
 
 function getDeviceId() {
@@ -1129,6 +1137,14 @@ async function loadControlCenter() {
 
     ccData.plan = (!pl.error && pl.data && pl.data.name) || planId;
 
+    const all = await sb
+      .from("plans")
+      .select("id,name,price_lkr,billing_period_months,storage_limit_bytes,ai_request_limit,ai_unlimited,security_tier")
+      .order("sort_order");
+
+    ccData.planId = up.error ? null : planId;
+    ccData.plans = all.error ? [] : all.data || [];
+
     const dv = await sb
       .from("devices")
       .select("device_id,label,last_seen")
@@ -1163,7 +1179,58 @@ function fmtDate(value) {
   return value ? new Date(value).toLocaleString() : "-";
 }
 
+function renderPlanCatalog() {
+  const box = $("plan-catalog");
+  if (!box) return;
+
+  box.innerHTML = "";
+  if (!currentUser) return;
+
+  if (!ccData.plans.length) {
+    const p = document.createElement("p");
+    p.className = "muted";
+    p.textContent = ccData.loaded ? t("planError") : "…";
+    box.append(p);
+    return;
+  }
+
+  ccData.plans.forEach((plan) => {
+    const active = plan.id === ccData.planId;
+    const card = document.createElement("div");
+    card.className = "plan-card" + (active ? " active" : "");
+
+    const add = (tag, cls, text) => {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.textContent = text;
+      card.append(el);
+      return el;
+    };
+
+    add("strong", "plan-name", plan.name);
+    if (active) add("span", "plan-badge", t("planCurrent"));
+
+    add("p", "plan-price", plan.price_lkr
+      ? "LKR " + plan.price_lkr.toLocaleString("en-US") + " / " +
+        t("planMonths", { n: plan.billing_period_months })
+      : t("planFree"));
+
+    const details = add("ul", "plan-details", "");
+    const gb = Number((plan.storage_limit_bytes / 1073741824).toFixed(1));
+
+    details.append(
+      ccRow(t("planStorage"), gb + " GB"),
+      ccRow(t("planAi"), plan.ai_unlimited ? t("planUnlimited") : String(plan.ai_request_limit ?? "-")),
+      ccRow(t("planSecurity"), plan.security_tier === "e2ee" ? t("planE2ee") : "E2A")
+    );
+
+    box.append(card);
+  });
+}
+
 function renderControlCenter() {
+  renderPlanCatalog();
+
   const list = $("cc-list");
   const devs = $("cc-devices");
 
