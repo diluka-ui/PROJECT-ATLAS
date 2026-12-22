@@ -126,6 +126,13 @@ const I18N = {
     passwordUpdated: "Password updated. Please log in.",
     backToLogin: "Back to login",
 
+    exportTitle: "Export notes to a file (not encrypted)",
+    exportTxt: "Export as text",
+    exportJson: "Export as JSON",
+    exportConfirm: "The exported file is NOT encrypted. Anyone who gets it can read your notes. Keep it somewhere safe. Continue?",
+    exportNone: "No notes to export.",
+    exportDone: "Notes exported.",
+
     changePassword: "Change account password",
     changePasswordHint: "This is your login password, not your vault password.",
     currentPassword: "Current password",
@@ -250,6 +257,13 @@ const I18N = {
     passwordShort: "මුරපදය අවම අකුරු 8ක් විය යුතුය.",
     passwordUpdated: "මුරපදය යාවත්කාලීන කළා. දැන් ඇතුල් වන්න.",
     backToLogin: "ඇතුල් වීමට ආපසු",
+
+    exportTitle: "සටහන් ගොනුවකට ගන්න (සංකේතනය නොකළ)",
+    exportTxt: "පෙළ ලෙස ගන්න",
+    exportJson: "JSON ලෙස ගන්න",
+    exportConfirm: "අපනයනය කළ ගොනුව සංකේතනය කර නැත. එය ලබාගන්නා ඕනෑම කෙනෙකුට ඔබේ සටහන් කියවිය හැක. ආරක්ෂිත තැනක තබන්න. ඉදිරියට යන්නද?",
+    exportNone: "අපනයනය කිරීමට සටහන් නැත.",
+    exportDone: "සටහන් අපනයනය කළා.",
 
     changePassword: "ගිණුම් මුරපදය වෙනස් කරන්න",
     changePasswordHint: "මෙය ඔබේ ඇතුල් වීමේ මුරපදයයි, ගබඩා (vault) මුරපදය නොවේ.",
@@ -1532,6 +1546,69 @@ $("restore-btn").addEventListener("click", async () => {
     notice(t("restoreFailed") + errText(e));
   }
 });
+
+// ---------- Notes export ----------
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = name;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+function exportNotes(format) {
+  if (!currentUser || !Vault.isUnlocked()) return;
+
+  if (!notesCache.length) {
+    return notice(t("exportNone"));
+  }
+
+  if (!confirm(t("exportConfirm"))) return;
+
+  const day = new Date().toISOString().slice(0, 10);
+  let blob;
+  let name;
+
+  if (format === "json") {
+    const data = notesCache.map((n) => ({
+      title: n.title,
+      text: n.text,
+      pinned: !!n.pinned,
+      updated: new Date(n.updated).toISOString(),
+    }));
+
+    blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    name = "atlas-notes-" + day + ".json";
+
+  } else {
+    const body = notesCache
+      .map((n) =>
+        (n.title ? n.title + "\n" : "") +
+        new Date(n.updated).toLocaleString() + (n.pinned ? "  *" : "") + "\n\n" +
+        n.text
+      )
+      .join("\n\n----------\n\n");
+
+    blob = new Blob(["\ufeff" + body + "\n"], {
+      type: "text/plain;charset=utf-8",
+    });
+    name = "atlas-notes-" + day + ".txt";
+  }
+
+  downloadBlob(blob, name);
+  notice(t("exportDone"));
+}
+
+$("export-txt-btn").addEventListener("click", () => exportNotes("txt"));
+$("export-json-btn").addEventListener("click", () => exportNotes("json"));
 
 // ---------- AI summarize ----------
 $("ai-btn").addEventListener("click", async () => {
