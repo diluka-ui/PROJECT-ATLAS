@@ -22,7 +22,7 @@ Last updated: 2026-12-21
 | Supabase Auth (register, login, logout) | Implemented, tested |
 | 6-digit Email OTP signup verification + resend (60 s cooldown) | Implemented, tested, deployed |
 | Password reset via 6-digit email code (Forgot password) | Implemented, tested live, deployed |
-| Change account password (Profile page, asks current password) | Implemented; mocked-client test passed, live test and deploy pending |
+| Change account password (Profile page, asks current password) | Implemented, tested live, deployed |
 | Profile trigger + profile name edit | Implemented, tested |
 | Device Vault (IndexedDB + AES-GCM) | Implemented, tested |
 | Notes: title, search, edit, pin | Implemented, tested |
@@ -61,6 +61,5 @@ Last updated: 2026-12-21
 3. Confirm Render instance type is Free.
 
 ## Next steps
-1. Live-test Change account password (Profile), then mark Tested/Deployed.
-2. Optional features: vault password change, notes export, new-device login alerts.
-3. Add a rate limit on /summarize before public launch.
+1. Optional features: vault password change, notes export, new-device login alerts.
+2. Add a rate limit on /summarize before public launch.
