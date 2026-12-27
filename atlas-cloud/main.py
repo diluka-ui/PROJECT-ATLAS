@@ -1,7 +1,7 @@
 import os, uuid, secrets
 from urllib.parse import quote
-from fastapi import FastAPI, UploadFile, HTTPException, Header, Depends
-from fastapi.responses import Response
+from fastapi import FastAPI, APIRouter, UploadFile, HTTPException, Header, Depends
+from fastapi.responses import Response, FileResponse
 import providers, meta
 
 API_KEY = os.environ["ATLAS_CLOUD_API_KEY"]
@@ -11,7 +11,8 @@ stores, db = providers.load(), meta.load()
 def auth(x_api_key: str = Header("")):
     if not secrets.compare_digest(x_api_key.encode(), API_KEY.encode()): raise HTTPException(401, "Bad API key")
 
-app = FastAPI(title="Atlas Cloud", dependencies=[Depends(auth)])
+app = FastAPI(title="Atlas Cloud", docs_url=None, redoc_url=None, openapi_url=None)
+api = APIRouter(dependencies=[Depends(auth)])
 
 def used():
     u = {n: 0 for n in stores}
@@ -24,7 +25,7 @@ def find(i):
     if not f: raise HTTPException(404, "Not found")
     return f
 
-@app.post("/files")
+@api.post("/files")
 def upload(file: UploadFile):
     data = file.file.read(MAX + 1)
     if len(data) > MAX: raise HTTPException(413, "Max 25 MB")
@@ -36,18 +37,23 @@ def upload(file: UploadFile):
     row = {"id": i, "name": file.filename, "size": len(data), "provider": name}
     db.add(row); return row
 
-@app.get("/files")
+@api.get("/files")
 def listing(): return db.all()
 
-@app.get("/files/{i}")
+@api.get("/files/{i}")
 def download(i: str):
     f = find(i)
     return Response(stores[f["provider"]].get(i), media_type="application/octet-stream",
                     headers={"Content-Disposition": "attachment; filename*=UTF-8''" + quote(f["name"])})
 
-@app.delete("/files/{i}")
+@api.delete("/files/{i}")
 def delete(i: str):
     f = find(i); stores[f["provider"]].delete(i); db.remove(i); return {"ok": True}
 
-@app.get("/usage")
+@api.get("/usage")
 def usage(): return {n: {"used": v, "quota": stores[n].quota} for n, v in used().items()}
+
+app.include_router(api)
+
+@app.get("/")
+def home(): return FileResponse(os.path.join(os.path.dirname(__file__), "index.html"))

@@ -31,6 +31,25 @@ class R2:
     def get(s, k): return s.c.get_object(Bucket=s.b, Key=k)["Body"].read()
     def delete(s, k): s.c.delete_object(Bucket=s.b, Key=k)
 
+class GDrive:
+    quota = 10*1024**3
+    def _auth(s):
+        r = httpx.post("https://oauth2.googleapis.com/token", data={"grant_type": "refresh_token", "refresh_token": os.environ["GDRIVE_REFRESH_TOKEN"],
+                       "client_id": os.environ["GDRIVE_CLIENT_ID"], "client_secret": os.environ["GDRIVE_CLIENT_SECRET"]}, timeout=30)
+        r.raise_for_status(); return {"Authorization": "Bearer " + r.json()["access_token"]}
+    def _id(s, k, h):
+        r = httpx.get("https://www.googleapis.com/drive/v3/files", headers=h, params={"q": f"name='{k}' and trashed=false", "fields": "files(id)"}, timeout=30)
+        r.raise_for_status(); return r.json()["files"][0]["id"]
+    def put(s, k, d):
+        body = (b'--x\r\nContent-Type: application/json\r\n\r\n' + json.dumps({"name": k}).encode() +
+                b'\r\n--x\r\nContent-Type: application/octet-stream\r\n\r\n' + d + b'\r\n--x--')
+        httpx.post("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", headers=s._auth() | {"Content-Type": "multipart/related; boundary=x"}, content=body, timeout=120).raise_for_status()
+    def get(s, k):
+        h = s._auth(); r = httpx.get("https://www.googleapis.com/drive/v3/files/" + s._id(k, h), headers=h, params={"alt": "media"}, timeout=120)
+        r.raise_for_status(); return r.content
+    def delete(s, k):
+        h = s._auth(); httpx.delete("https://www.googleapis.com/drive/v3/files/" + s._id(k, h), headers=h, timeout=30).raise_for_status()
+
 def load():
-    kinds = {"local": Local, "dropbox": Dropbox, "r2": R2}
+    kinds = {"local": Local, "dropbox": Dropbox, "r2": R2, "gdrive": GDrive}
     return {n.strip(): kinds[n.strip()]() for n in os.getenv("PROVIDERS", "dropbox").split(",")}
