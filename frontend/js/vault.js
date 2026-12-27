@@ -30,12 +30,13 @@ const Vault = (() => {
   function openDb(userId) {
     if (db) { db.close(); db = null; }
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open("atlas-" + userId, 2);
+      const req = indexedDB.open("atlas-" + userId, 3);
       req.onupgradeneeded = () => {
         const d = req.result;
         if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta");
         if (!d.objectStoreNames.contains("notes")) d.createObjectStore("notes", { keyPath: "id" });
         if (!d.objectStoreNames.contains("files")) d.createObjectStore("files", { keyPath: "id" });
+        if (!d.objectStoreNames.contains("passwords")) d.createObjectStore("passwords", { keyPath: "id" });
       };
       req.onsuccess = () => {
         const d = req.result;
@@ -161,6 +162,7 @@ const Vault = (() => {
 
       const noteRows = (await tx("notes", "readonly", (s) => s.getAll())) || [];
       const fileRows = (await tx("files", "readonly", (s) => s.getAll())) || [];
+      const pwRows = (await tx("passwords", "readonly", (s) => s.getAll())) || [];
 
       let skipped = 0;
       const notes = [];
@@ -190,13 +192,25 @@ const Vault = (() => {
         }
       }
 
+      const passwords = [];
+      for (const r of pwRows) {
+        try {
+          const plain = await decryptWith(oldKey, r);
+          passwords.push({ ...r, ...(await encryptWith(newKey, plain)) });
+        } catch (e) {
+          skipped++;
+          passwords.push(r);
+        }
+      }
+
       const newSalt = b64(newSaltBytes);
 
       await new Promise((resolve, reject) => {
-        const t = db.transaction(["meta", "notes", "files"], "readwrite");
+        const t = db.transaction(["meta", "notes", "files", "passwords"], "readwrite");
         t.objectStore("meta").put({ salt: newSalt, check: newCheck }, "vault");
         notes.forEach((n) => t.objectStore("notes").put(n));
         files.forEach((f) => t.objectStore("files").put(f));
+        passwords.forEach((p) => t.objectStore("passwords").put(p));
         t.oncomplete = () => resolve();
         t.onerror = () => reject(t.error);
         t.onabort = () => reject(t.error || new Error("Vault update was cancelled"));
@@ -204,7 +218,7 @@ const Vault = (() => {
 
       key = newKey;
       salt = newSalt;
-      return { notes: notes.length, files: files.length, skipped };
+      return { notes: notes.length, files: files.length, passwords: passwords.length, skipped };
     },
 
     lock() {
@@ -233,6 +247,42 @@ const Vault = (() => {
 
     async deleteNote(id) {
       await tx("notes", "readwrite", (s) => s.delete(id));
+    },
+
+    // ---------- Passwords (encrypted on device) ----------
+    async listPasswords() {
+      const rows = await tx("passwords", "readonly", (s) => s.getAll());
+      const out = [];
+      for (const r of rows || []) {
+        try {
+          const o = JSON.parse(await decrypt(r));
+          out.push({
+            id: r.id, created: r.created, updated: r.updated || r.created,
+            title: o.title || "", user: o.user || "", password: o.password || "",
+            url: o.url || "", note: o.note || "",
+          });
+        } catch (e) {}
+      }
+      return out.sort((a, b) => a.title.toLowerCase().localeCompare(b.title.toLowerCase()));
+    },
+
+    async addPassword(o) {
+      const now = Date.now();
+      const body = JSON.stringify({ title: o.title, user: o.user || "", password: o.password, url: o.url || "", note: o.note || "" });
+      const rec = { id: crypto.randomUUID(), created: now, updated: now, ...(await encrypt(body)) };
+      await tx("passwords", "readwrite", (s) => s.put(rec));
+    },
+
+    async updatePassword(id, o) {
+      const old = await tx("passwords", "readonly", (s) => s.get(id));
+      if (!old) throw new Error("Entry not found");
+      const body = JSON.stringify({ title: o.title, user: o.user || "", password: o.password, url: o.url || "", note: o.note || "" });
+      const rec = { id, created: old.created, updated: Date.now(), ...(await encrypt(body)) };
+      await tx("passwords", "readwrite", (s) => s.put(rec));
+    },
+
+    async deletePassword(id) {
+      await tx("passwords", "readwrite", (s) => s.delete(id));
     },
 
     // ---------- Files (encrypted on device) ----------

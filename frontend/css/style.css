@@ -623,3 +623,30 @@ textarea:focus {
 .plan-details li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 0.9rem; }
 
 #request-list li, #admin-list li { flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
+
+/* Bell */
+.topbar { position: relative; }
+.bell { position: absolute; right: 0; top: 16px; background: none; border: none; color: var(--gold-light); padding: 6px; cursor: pointer; line-height: 0; }
+.bell-badge { position: absolute; top: -2px; right: -4px; min-width: 16px; padding: 1px 4px; border-radius: 9px; background: var(--danger); color: #fff; font-size: 0.65rem; font-weight: 700; line-height: 14px; text-align: center; }
+
+/* Search results */
+.search-results { margin-top: 10px; }
+.search-results h4 { margin: 10px 0 4px; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.search-results li { cursor: pointer; }
+
+/* Password manager */
+.pw-row { display: flex; gap: 8px; }
+.pw-row input { flex: 1; min-width: 0; }
+.pw-meter { height: 6px; border-radius: 3px; background: var(--item-bg); overflow: hidden; }
+.pw-meter span { display: block; height: 100%; width: 0; background: var(--danger); transition: width 0.2s; }
+.pw-meter span[data-s="2"] { background: #d9a400; }
+.pw-meter span[data-s="3"], .pw-meter span[data-s="4"] { background: #3fa564; }
+.pw-meter-label { margin: 2px 0 0; font-size: 0.8rem; min-height: 1.1em; }
+.pw-gen { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: var(--item-bg); }
+.pw-len { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.pw-opts { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.85rem; }
+.pw-opts input { width: auto; margin-right: 4px; }
+.pw-secret { font-family: monospace; letter-spacing: 0.04em; }
+
+/* Notifications */
+.notes li.unread { border-left: 3px solid var(--gold); }

@@ -1,6 +1,6 @@
 # PROJECT-ATLAS: Development Handover Update
 
-Last updated: 2026-12-27
+Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 
 ## Architecture decisions (approved by owner)
 - Device-First storage: notes and files live in IndexedDB on the device, encrypted with AES-GCM.
@@ -29,6 +29,9 @@ Last updated: 2026-12-27
 | Plan tiers data model (plans, user_plans; Free/Plus/Pro/Business/ATLAS ONE) | Applied to Supabase 2026-12-22, RLS checked. Prices/limits live in plans (price_lkr, billing_period_months, storage, AI quota) |
 | PayHere billing (/billing/checkout, /billing/payhere/notify, orders table, Upgrade button on plan cards) | Implemented; unit-tested (signature, amount check, activate/stop) and browser-tested with mocks. SANDBOX test with real PayHere pending; stays OFF until PAYHERE_* + SUPABASE_SERVICE_KEY are set on Render |
 | Manual billing (bank transfer + owner approval): plan_requests, app_settings payment text, admin approve/reject, plan expiry | Implemented by owner (commits e2ceb6e, bc3e304); applied to Supabase; reviewed 2026-12-26 (non-admin calls to admin/approve/expire/payhere functions rejected with 42501; advisors clean apart from intentional warnings). Full end-to-end live test with a second account still to do |
+| Password Manager (Passwords tab: encrypted entries, generator 8-64 chars, strength meter, show/copy with 30 s clipboard clear) | Implemented, browser-tested with mocks (incl. ciphertext-only storage, vault password change re-encrypts entries). Live test by owner pending |
+| Search (Home: notes text, file names, password title/username/website; never the secret) | Implemented, browser-tested with mocks. Live test pending |
+| Notifications (bell + page; plan request/approve/reject, plan ended, 3-day expiry warning, new device) | DB applied 2026-12-27 and trigger-tested (rolled back); UI browser-tested with mocks. Live test pending |
 | Billing audit log (private.billing_audit, append-only) | Implemented, applied |
 | Control Center (Profile: plan, email status, last sign-in, vault state, devices) | Implemented, tested live, deployed |
 | New-device login alerts (/device/register + devices table) | Device registration deployed and tested live; alert emails stay OFF until RESEND_API_KEY is set on Render (email sending not tested) |
@@ -89,6 +92,18 @@ Last updated: 2026-12-27
 - GitHub Pages workflow needs permissions: actions: read, contents: read, pages: write, id-token: write.
   If a deploy fails with "No artifacts named github-pages", use Re-run all jobs.
 - Never commit API keys. GitHub push protection blocked one earlier attempt (key was pasted into main.py).
+
+## Phase B notes
+- Passwords: IndexedDB store `passwords` (DB version 3, upgrades automatically). Each entry is one AES-GCM record under the vault key.
+  Stored ONLY on the device: not in cloud backup, lost if browser data is cleared. Vault password change re-encrypts them.
+  Code: frontend/js/passwords.js (generator/strength, pure functions) and vault.js (list/add/update/deletePassword).
+- Search runs on the device after unlock (decrypts notes/files/passwords in memory). Locked vault = asks to unlock.
+- Notifications: table public.notifications (RLS: users read/delete their own, update only read_at; no client insert).
+  Rows come from triggers in schema private (notify_request_new -> billing admins, notify_request_decided, notify_plan_ended, notify_new_device)
+  and the daily pg_cron job notify-expiring (00:10 Colombo): 3-day expiry warning once per expiry date, deletes notifications older than 90 days.
+  The app polls every 60 s while the tab is visible. Text is written by the app (English/Sinhala) from kind + data.
+  Migration: supabase/migrations/20261227_notifications.sql. This replaces email alerts for now (Resend not needed).
+- Not built: password/notification export, cloud backup for passwords, push notifications.
 
 ## Known limitations
 - Vault password forgotten = notes, files and backups unrecoverable.

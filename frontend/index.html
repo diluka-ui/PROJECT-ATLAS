@@ -114,6 +114,10 @@
   <section id="app-view" class="app-wrap hidden">
     <header class="topbar">
       <h1>PROJECT<span>-ATLAS</span></h1>
+      <button id="bell-btn" class="bell" type="button" data-i18n-title="notifTitle" aria-label="Notifications">
+        <svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>
+        <span id="bell-badge" class="bell-badge hidden">0</span>
+      </button>
     </header>
 
     <!-- HOME -->
@@ -137,6 +141,11 @@
           <span class="stat-label" data-i18n="files"></span>
           <span class="stat-value" id="stat-files">-</span>
         </div>
+      </div>
+
+      <div class="card">
+        <input id="global-search" type="search" autocomplete="off" data-i18n-ph="searchAll">
+        <div id="search-results" class="search-results"></div>
       </div>
 
       <div class="card">
@@ -211,6 +220,61 @@
           <input id="files-restore-pass" type="password" data-i18n-ph="restorePass">
           <button id="files-restore-btn" class="ghost" type="button" data-i18n="restoreFiles"></button>
         </div>
+      </div>
+    </div>
+
+    <!-- PASSWORDS -->
+    <div id="page-passwords" class="page hidden">
+      <div id="pw-locked" class="card">
+        <p class="muted center" data-i18n="unlockFirst"></p>
+        <button id="go-notes-3" class="btn" type="button" data-i18n="goNotes"></button>
+      </div>
+
+      <div id="pw-open" class="card hidden">
+        <form id="pw-form" class="form" autocomplete="off">
+          <input id="pw-title" type="text" maxlength="120" data-i18n-ph="pwTitle" required>
+          <input id="pw-user" type="text" maxlength="200" autocomplete="off" data-i18n-ph="pwUser">
+          <div class="pw-row">
+            <input id="pw-pass" type="password" maxlength="256" autocomplete="new-password" data-i18n-ph="pwPass" required>
+            <button id="pw-toggle" type="button" class="ghost small" data-i18n="pwShow"></button>
+          </div>
+          <div class="pw-meter"><span id="pw-meter-bar"></span></div>
+          <p id="pw-meter-label" class="muted pw-meter-label"></p>
+
+          <div class="pw-gen">
+            <label class="pw-len"><span><span data-i18n="pwLen"></span> <b id="pw-len-val">16</b></span>
+              <input id="pw-len" type="range" min="8" max="64" value="16">
+            </label>
+            <div class="pw-opts">
+              <label><input id="pw-o-lower" type="checkbox" checked> a-z</label>
+              <label><input id="pw-o-upper" type="checkbox" checked> A-Z</label>
+              <label><input id="pw-o-digits" type="checkbox" checked> 0-9</label>
+              <label><input id="pw-o-symbols" type="checkbox" checked> !@#</label>
+            </div>
+            <button id="pw-generate" type="button" class="ghost small" data-i18n="pwGenerate"></button>
+          </div>
+
+          <input id="pw-url" type="text" maxlength="300" data-i18n-ph="pwUrl">
+          <textarea id="pw-note" rows="2" maxlength="1000" data-i18n-ph="pwNote"></textarea>
+          <button id="pw-save" type="submit" class="btn"></button>
+          <button id="pw-cancel" type="button" class="ghost hidden" data-i18n="cancel"></button>
+        </form>
+
+        <input id="pw-search" type="search" class="search" autocomplete="off" data-i18n-ph="pwSearch">
+        <ul id="pw-list" class="notes"></ul>
+        <p class="muted center file-hint" data-i18n="pwHint"></p>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div id="page-notifications" class="page hidden">
+      <div class="card">
+        <p class="label" data-i18n="notifTitle"></p>
+        <div class="tools">
+          <button id="notif-read-all" type="button" class="ghost small" data-i18n="notifMarkAll"></button>
+          <button id="notif-delete-all" type="button" class="ghost small" data-i18n="notifDeleteAll"></button>
+        </div>
+        <ul id="notif-list" class="notes"></ul>
       </div>
     </div>
 
@@ -321,6 +385,11 @@
         <span data-i18n="files"></span>
       </button>
 
+      <button class="nav-btn" data-page="passwords">
+        <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9"/><path d="M16 7l3 3"/></svg>
+        <span data-i18n="passwords"></span>
+      </button>
+
       <button class="nav-btn" data-page="profile">
         <svg class="ico" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
         <span data-i18n="profile"></span>
@@ -332,6 +401,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/vault.js"></script>
+  <script src="js/passwords.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

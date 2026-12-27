@@ -146,6 +146,17 @@ const I18N = {
     storageFull: "Your cloud storage limit is reached.",
     upgrade: "Upgrade",
     reqPlan: "Request plan", reqNote: "Note / payment reference (optional)", reqSend: "Send request", reqMine: "My plan requests", reqAdmin: "Admin: pending requests", reqCancel: "Cancel request", reqOk: "Approve", reqNo: "Reject", reqSure: "Confirm: {a} for {e}?", reqDone: "Done", reqDup: "You already have a pending request.", reqUntil: "Valid until", st_pending: "Pending", st_approved: "Approved", st_rejected: "Rejected", st_cancelled: "Cancelled",
+    passwords: "Passwords", pwTitle: "Title (e.g. Gmail)", pwUser: "Username / email", pwPass: "Password", pwUrl: "Website (optional)", pwNote: "Note (optional)",
+    pwGenerate: "Generate strong password", pwLen: "Length", pwSave: "Save entry", pwUpdate: "Update entry", pwShow: "Show", pwHide: "Hide", pwCopy: "Copy password",
+    pwCopied: "Copied. The clipboard is cleared after 30 seconds.", pwCopyFail: "Could not copy.", pwNone: "No saved passwords yet.", pwSearch: "Search passwords",
+    pwHint: "Saved only on this device and encrypted with your vault password. Not included in cloud backup, so keep your own safe copy elsewhere.",
+    pwDelConfirm: "Delete this entry?", pwNeedTitle: "Enter a title.", pwNeedPass: "Enter a password.", pwNoType: "Choose at least one character type.",
+    pwS0: "Very weak", pwS1: "Weak", pwS2: "Fair", pwS3: "Good", pwS4: "Strong",
+    searchAll: "Search notes, files and passwords", searchLocked: "Unlock the vault to search.", searchNone: "No results.",
+    notifTitle: "Notifications", notifNone: "No notifications.", notifMarkAll: "Mark all as read", notifDeleteAll: "Delete all", notifDeleteConfirm: "Delete all notifications?",
+    n_request_new: "New plan request: {email} wants {plan}.", n_request_approved: "Your {plan} plan was approved. Valid until {expires}.",
+    n_request_rejected: "Your {plan} plan request was rejected.", n_plan_ended: "Your {plan} plan has ended. You are back on Free.",
+    n_plan_expiring: "Your {plan} plan ends on {expires}.", n_new_device: "A new device signed in: {label}",
     coTitle: "Upgrade to {plan}: LKR {price} every {n} month(s)",
     coFirst: "First name",
     coLast: "Last name",
@@ -173,7 +184,7 @@ const I18N = {
     devices: "Devices that signed in",
     thisDevice: "This device",
     noDevices: "No devices recorded yet.",
-    devicesHint: "Devices that sign in are listed here. Email alerts are not active yet. A removed device appears again if it signs in later.",
+    devicesHint: "Devices that sign in are listed here. New devices also appear in Notifications. A removed device appears again if it signs in later.",
     removeDevice: "Remove device",
     removeDeviceConfirm: "Remove this device from the list?",
     deviceRemoved: "Device removed.",
@@ -327,6 +338,17 @@ const I18N = {
     storageFull: "ඔබගේ cloud ගබඩා සීමාව පිරී ඇත.",
     upgrade: "උසස් කරන්න",
     reqPlan: "Plan එක ඉල්ලන්න", reqNote: "සටහන / ගෙවීම් reference (අවශ්‍ය නම්)", reqSend: "ඉල්ලීම යවන්න", reqMine: "මගේ plan ඉල්ලීම්", reqAdmin: "Admin: බලාපොරොත්තු ඉල්ලීම්", reqCancel: "ඉල්ලීම අවලංගු කරන්න", reqOk: "අනුමත කරන්න", reqNo: "ප්‍රතික්ෂේප කරන්න", reqSure: "තහවුරු කරන්න: {e} — {a}?", reqDone: "හරි", reqDup: "බලාපොරොත්තු ඉල්ලීමක් දැනටමත් තියෙනවා.", reqUntil: "වලංගු දිනය", st_pending: "බලාපොරොත්තුවෙන්", st_approved: "අනුමතයි", st_rejected: "ප්‍රතික්ෂේපයි", st_cancelled: "අවලංගුයි",
+    passwords: "මුරපද", pwTitle: "මාතෘකාව (උදා: Gmail)", pwUser: "පරිශීලක නාමය / ඊමේල්", pwPass: "මුරපදය", pwUrl: "වෙබ් අඩවිය (අවශ්‍ය නම්)", pwNote: "සටහන (අවශ්‍ය නම්)",
+    pwGenerate: "ශක්තිමත් මුරපදයක් සාදන්න", pwLen: "දිග", pwSave: "සුරකින්න", pwUpdate: "යාවත්කාලීන කරන්න", pwShow: "පෙන්වන්න", pwHide: "සඟවන්න", pwCopy: "මුරපදය පිටපත් කරන්න",
+    pwCopied: "පිටපත් කළා. තත්පර 30කින් clipboard එක හිස් වේ.", pwCopyFail: "පිටපත් කළ නොහැකි විය.", pwNone: "සුරකින ලද මුරපද තාම නැත.", pwSearch: "මුරපද සොයන්න",
+    pwHint: "මෙම උපාංගයේ පමණක් සුරකින අතර vault මුරපදයෙන් සංකේතනය කෙරේ. Cloud backup එකට ඇතුළත් නොවේ, ඒ නිසා ඔබේම ආරක්ෂිත පිටපතක් වෙනත් තැනක තබාගන්න.",
+    pwDelConfirm: "මෙම සටහන මකන්නද?", pwNeedTitle: "මාතෘකාවක් ඇතුළත් කරන්න.", pwNeedPass: "මුරපදයක් ඇතුළත් කරන්න.", pwNoType: "අක්ෂර වර්ගයක් අවම වශයෙන් එකක් තෝරන්න.",
+    pwS0: "ඉතා දුර්වල", pwS1: "දුර්වල", pwS2: "මධ්‍යම", pwS3: "හොඳයි", pwS4: "ශක්තිමත්",
+    searchAll: "සටහන්, ගොනු, මුරපද සොයන්න", searchLocked: "සෙවීමට vault එක අගුළු හරින්න.", searchNone: "ප්‍රතිඵල නැත.",
+    notifTitle: "දැනුම්දීම්", notifNone: "දැනුම්දීම් නැත.", notifMarkAll: "සියල්ල කියවූ ලෙස සලකුණු කරන්න", notifDeleteAll: "සියල්ල මකන්න", notifDeleteConfirm: "සියලු දැනුම්දීම් මකන්නද?",
+    n_request_new: "නව plan ඉල්ලීමක්: {email} ට {plan} ඕනි.", n_request_approved: "ඔබේ {plan} plan එක අනුමත විය. {expires} දක්වා වලංගුයි.",
+    n_request_rejected: "ඔබේ {plan} plan ඉල්ලීම ප්‍රතික්ෂේප විය.", n_plan_ended: "ඔබේ {plan} plan එක අවසන් විය. දැන් Free plan එකේ ඇත.",
+    n_plan_expiring: "ඔබේ {plan} plan එක {expires} දින අවසන් වේ.", n_new_device: "අලුත් උපාංගයකින් ඇතුල් විය: {label}",
     coTitle: "{plan} සඳහා උසස් කිරීම: මාස {n}කට රු. {price}",
     coFirst: "මුල් නම",
     coLast: "අවසන් නම",
@@ -354,7 +376,7 @@ const I18N = {
     devices: "ඇතුල් වූ උපාංග",
     thisDevice: "මෙම උපාංගය",
     noDevices: "තවම උපාංග සටහන් වී නැත.",
-    devicesHint: "ඇතුල් වන උපාංග මෙහි පෙන්වයි. ඊමේල් ඇඟවීම් තාම ක්‍රියාත්මක නැත. ඉවත් කළ උපාංගයක් නැවත ඇතුල් වුවහොත් යළි පෙන්වයි.",
+    devicesHint: "ඇතුල් වන උපාංග මෙහි පෙන්වයි. අලුත් උපාංග දැනුම්දීම් වලත් පෙන්වයි. ඉවත් කළ උපාංගයක් නැවත ඇතුල් වුවහොත් යළි පෙන්වයි.",
     removeDevice: "උපාංගය ඉවත් කරන්න",
     removeDeviceConfirm: "මෙම උපාංගය ලැයිස්තුවෙන් ඉවත් කරන්නද?",
     deviceRemoved: "උපාංගය ඉවත් කළා.",
@@ -454,6 +476,10 @@ function applyI18n() {
     el.placeholder = t(el.dataset.i18nPh);
   });
 
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+  });
+
   updateToolLabels();
 
   if ($("otp-view") && !$("otp-view").classList.contains("hidden")) {
@@ -469,8 +495,11 @@ function applyI18n() {
   }
 
   setNoteFormMode();
+  setPwFormMode();
+  updatePwMeter();
   updateHome();
   renderControlCenter();
+  renderNotifications();
 }
 
 document.querySelectorAll('[data-action="theme"]').forEach((b) => {
@@ -941,7 +970,7 @@ $("logout-btn").addEventListener("click", async () => {
 
 // ---------- Navigation ----------
 function showPage(name) {
-  ["home", "notes", "files", "profile"].forEach((p) => {
+  ["home", "notes", "files", "passwords", "notifications", "profile"].forEach((p) => {
     $("page-" + p).classList.toggle("hidden", p !== name);
   });
 
@@ -952,6 +981,7 @@ function showPage(name) {
   window.scrollTo(0, 0);
 
   if (name === "profile" && currentUser) loadControlCenter();
+  if (name === "notifications" && currentUser) { renderNotifications(); loadNotifications(); }
 }
 
 document.querySelectorAll(".nav-btn").forEach((b) => {
@@ -992,6 +1022,9 @@ async function showView(session) {
     counts.notes = null;
     counts.files = null;
     resetNoteForm();
+    clearPasswordsUI();
+    clearSearch();
+    stopNotifPolling();
     $("ai-result").classList.add("hidden");
     updateHome();
     return;
@@ -1016,6 +1049,7 @@ async function showView(session) {
   await refreshVaultUI();
 
   registerDevice(session);
+  startNotifPolling();
   loadControlCenter();
   showBillingReturn();
 }
@@ -1694,10 +1728,13 @@ async function refreshVaultUI() {
   $("vault-open").classList.toggle("hidden", !unlocked);
   $("files-locked").classList.toggle("hidden", unlocked);
   $("files-open").classList.toggle("hidden", !unlocked);
+  $("pw-locked").classList.toggle("hidden", unlocked);
+  $("pw-open").classList.toggle("hidden", !unlocked);
 
   if (unlocked) {
     await renderNotes();
     await renderFiles();
+    await renderPasswords();
     return;
   }
 
@@ -1745,6 +1782,8 @@ $("lock-btn").addEventListener("click", async () => {
   counts.files = null;
 
   resetNoteForm();
+  clearPasswordsUI();
+  clearSearch();
   $("ai-result").classList.add("hidden");
 
   await refreshVaultUI();
@@ -2327,6 +2366,423 @@ $("ai-btn").addEventListener("click", async () => {
   } finally {
     $("ai-btn").disabled = false;
   }
+});
+
+// ---------- Password manager ----------
+let pwCache = [];
+let editingPwId = null;
+let clipTimer = null;
+
+ICONS.eye =
+  SVG_OPEN + "none" + SVG_MID +
+  '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+ICONS.copy =
+  SVG_OPEN + "none" + SVG_MID +
+  '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+
+function updatePwMeter() {
+  const v = $("pw-pass").value;
+  const bar = $("pw-meter-bar");
+  if (!v) {
+    bar.style.width = "0";
+    bar.dataset.s = "0";
+    $("pw-meter-label").textContent = "";
+    return;
+  }
+  const r = PwTools.strength(v);
+  bar.style.width = (r.score + 1) * 20 + "%";
+  bar.dataset.s = String(r.score);
+  $("pw-meter-label").textContent = t("pwS" + r.score);
+}
+
+function setPwFormMode() {
+  $("pw-save").textContent = editingPwId ? t("pwUpdate") : t("pwSave");
+  $("pw-cancel").classList.toggle("hidden", !editingPwId);
+}
+
+function resetPwForm() {
+  editingPwId = null;
+  ["pw-title", "pw-user", "pw-pass", "pw-url", "pw-note"].forEach((id) => { $(id).value = ""; });
+  $("pw-pass").type = "password";
+  $("pw-toggle").textContent = t("pwShow");
+  setPwFormMode();
+  updatePwMeter();
+}
+
+async function renderPasswords() {
+  pwCache = await Vault.listPasswords();
+  drawPasswords();
+}
+
+function drawPasswords() {
+  const q = $("pw-search").value.trim().toLowerCase();
+  const list = $("pw-list");
+  list.innerHTML = "";
+
+  const shown = pwCache.filter((p) =>
+    !q || (p.title + " " + p.user + " " + p.url).toLowerCase().includes(q)
+  );
+
+  if (!shown.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = t(pwCache.length ? "noMatch" : "pwNone");
+    list.appendChild(li);
+    return;
+  }
+
+  shown.forEach((p) => {
+    const li = document.createElement("li");
+    const main = document.createElement("div");
+    main.className = "item-main";
+
+    const ti = document.createElement("div");
+    ti.className = "item-title";
+    ti.textContent = p.title;
+    main.appendChild(ti);
+
+    if (p.user) {
+      const u = document.createElement("div");
+      u.className = "item-text";
+      u.textContent = p.user;
+      main.appendChild(u);
+    }
+
+    const secret = document.createElement("div");
+    secret.className = "item-text pw-secret";
+    secret.textContent = "••••••••";
+    main.appendChild(secret);
+
+    if (p.url) {
+      const w = document.createElement("div");
+      w.className = "item-sub";
+      w.textContent = p.url;
+      main.appendChild(w);
+    }
+    if (p.note) {
+      const n = document.createElement("div");
+      n.className = "item-sub";
+      n.textContent = p.note;
+      main.appendChild(n);
+    }
+
+    let shownSecret = false;
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+    actions.append(
+      iconBtn(ICONS.eye, t("pwShow"), "", () => {
+        shownSecret = !shownSecret;
+        secret.textContent = shownSecret ? p.password : "••••••••";
+      }),
+      iconBtn(ICONS.copy, t("pwCopy"), "", () => copySecret(p.password)),
+      iconBtn(ICONS.edit, t("edit"), "", () => {
+        editingPwId = p.id;
+        $("pw-title").value = p.title;
+        $("pw-user").value = p.user;
+        $("pw-pass").value = p.password;
+        $("pw-url").value = p.url;
+        $("pw-note").value = p.note;
+        setPwFormMode();
+        updatePwMeter();
+        $("pw-form").scrollIntoView({ behavior: "smooth", block: "center" });
+      }),
+      iconBtn(ICONS.trash, t("delete"), "del", async () => {
+        if (!confirm(t("pwDelConfirm"))) return;
+        await Vault.deletePassword(p.id);
+        if (editingPwId === p.id) resetPwForm();
+        await renderPasswords();
+      })
+    );
+
+    li.append(main, actions);
+    list.appendChild(li);
+  });
+}
+
+async function copySecret(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    return notice(t("pwCopyFail"));
+  }
+  notice(t("pwCopied"));
+  clearTimeout(clipTimer);
+  clipTimer = setTimeout(() => {
+    try { navigator.clipboard.writeText(""); } catch (e) {}
+  }, 30000);
+}
+
+function clearPasswordsUI() {
+  pwCache = [];
+  if ($("pw-list")) $("pw-list").innerHTML = "";
+  resetPwForm();
+  $("pw-search").value = "";
+}
+
+$("pw-pass").addEventListener("input", updatePwMeter);
+
+$("pw-toggle").addEventListener("click", () => {
+  const hidden = $("pw-pass").type === "password";
+  $("pw-pass").type = hidden ? "text" : "password";
+  $("pw-toggle").textContent = hidden ? t("pwHide") : t("pwShow");
+});
+
+$("pw-len").addEventListener("input", () => {
+  $("pw-len-val").textContent = $("pw-len").value;
+});
+
+$("pw-generate").addEventListener("click", () => {
+  try {
+    $("pw-pass").value = PwTools.generate(Number($("pw-len").value), {
+      lower: $("pw-o-lower").checked,
+      upper: $("pw-o-upper").checked,
+      digits: $("pw-o-digits").checked,
+      symbols: $("pw-o-symbols").checked,
+    });
+  } catch (e) {
+    return notice(t("pwNoType"));
+  }
+  $("pw-pass").type = "text";
+  $("pw-toggle").textContent = t("pwHide");
+  updatePwMeter();
+});
+
+$("pw-search").addEventListener("input", drawPasswords);
+$("pw-cancel").addEventListener("click", resetPwForm);
+$("go-notes-3").addEventListener("click", () => showPage("notes"));
+
+$("pw-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!Vault.isUnlocked()) return;
+
+  const entry = {
+    title: $("pw-title").value.trim(),
+    user: $("pw-user").value.trim(),
+    password: $("pw-pass").value,
+    url: $("pw-url").value.trim(),
+    note: $("pw-note").value.trim(),
+  };
+  if (!entry.title) return notice(t("pwNeedTitle"));
+  if (!entry.password) return notice(t("pwNeedPass"));
+
+  $("pw-save").disabled = true;
+  try {
+    if (editingPwId) await Vault.updatePassword(editingPwId, entry);
+    else await Vault.addPassword(entry);
+    resetPwForm();
+    await renderPasswords();
+  } catch (err) {
+    notice(errText(err));
+  } finally {
+    $("pw-save").disabled = false;
+  }
+});
+
+// ---------- Search (notes, files, passwords; everything stays on this device) ----------
+let searchTimer = null;
+let searchSeq = 0;
+
+function searchSection(box, title, rows, onClick) {
+  if (!rows.length) return;
+  const h = document.createElement("h4");
+  h.textContent = title;
+  const ul = document.createElement("ul");
+  ul.className = "notes";
+  rows.slice(0, 5).forEach((r) => {
+    const li = document.createElement("li");
+    const main = document.createElement("div");
+    main.className = "item-main";
+    const a = document.createElement("div");
+    a.className = "item-title";
+    a.textContent = r.title;
+    main.appendChild(a);
+    if (r.sub) {
+      const b = document.createElement("div");
+      b.className = "item-sub";
+      b.textContent = r.sub;
+      main.appendChild(b);
+    }
+    li.appendChild(main);
+    li.addEventListener("click", () => onClick(r));
+    ul.appendChild(li);
+  });
+  box.append(h, ul);
+}
+
+async function runSearch() {
+  const q = $("global-search").value.trim().toLowerCase();
+  const box = $("search-results");
+  const seq = ++searchSeq;
+  box.innerHTML = "";
+  if (!q) return;
+
+  if (!Vault.isUnlocked()) {
+    const p = document.createElement("p");
+    p.className = "muted center";
+    p.textContent = t("searchLocked");
+    box.appendChild(p);
+    return;
+  }
+
+  const [notes, files, pws] = await Promise.all([Vault.listNotes(), Vault.listFiles(), Vault.listPasswords()]);
+  if (seq !== searchSeq) return; // a newer search started
+
+  const snippet = (n) => {
+    const i = n.text.toLowerCase().indexOf(q);
+    return i < 0 ? n.text.slice(0, 60) : n.text.slice(Math.max(0, i - 20), i + 40);
+  };
+
+  const nRows = notes
+    .filter((n) => (n.title + " " + n.text).toLowerCase().includes(q))
+    .map((n) => ({ title: n.title || n.text.slice(0, 40), sub: snippet(n) }));
+  const fRows = files
+    .filter((f) => f.name.toLowerCase().includes(q))
+    .map((f) => ({ title: f.name, sub: "" }));
+  // Passwords: only title, username and website are searched; the secret itself is never matched or shown here
+  const pRows = pws
+    .filter((p) => (p.title + " " + p.user + " " + p.url).toLowerCase().includes(q))
+    .map((p) => ({ title: p.title, sub: p.user }));
+
+  if (!nRows.length && !fRows.length && !pRows.length) {
+    const p = document.createElement("p");
+    p.className = "muted center";
+    p.textContent = t("searchNone");
+    box.appendChild(p);
+    return;
+  }
+
+  searchSection(box, t("notes"), nRows, () => {
+    $("note-search").value = $("global-search").value.trim();
+    showPage("notes");
+    drawNotes();
+  });
+  searchSection(box, t("files"), fRows, () => showPage("files"));
+  searchSection(box, t("passwords"), pRows, () => {
+    $("pw-search").value = $("global-search").value.trim();
+    showPage("passwords");
+    drawPasswords();
+  });
+}
+
+$("global-search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(runSearch, 200);
+});
+
+function clearSearch() {
+  searchSeq++;
+  $("global-search").value = "";
+  $("search-results").innerHTML = "";
+}
+
+// ---------- Notifications ----------
+let notifCache = [];
+let notifPoll = null;
+
+function notifText(n) {
+  const d = n.data || {};
+  return t("n_" + n.kind, {
+    plan: d.plan || "",
+    email: d.email || "",
+    label: d.label || "",
+    expires: d.expires ? new Date(d.expires).toLocaleDateString() : "",
+  });
+}
+
+function updateBell() {
+  const unread = notifCache.filter((n) => !n.read_at).length;
+  const b = $("bell-badge");
+  b.textContent = unread > 9 ? "9+" : String(unread);
+  b.classList.toggle("hidden", unread === 0);
+}
+
+function renderNotifications() {
+  const list = $("notif-list");
+  list.innerHTML = "";
+
+  if (!notifCache.length) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = t("notifNone");
+    list.appendChild(li);
+    return;
+  }
+
+  notifCache.forEach((n) => {
+    const li = document.createElement("li");
+    if (!n.read_at) li.classList.add("unread");
+
+    const main = document.createElement("div");
+    main.className = "item-main";
+    const txt = document.createElement("div");
+    txt.className = "item-text";
+    txt.textContent = notifText(n);
+    const sub = document.createElement("div");
+    sub.className = "item-sub";
+    sub.textContent = fmtDate(n.created_at);
+    main.append(txt, sub);
+
+    li.appendChild(main);
+    li.addEventListener("click", async () => {
+      if (!n.read_at) {
+        n.read_at = new Date().toISOString();
+        updateBell();
+        renderNotifications();
+        await sb.from("notifications").update({ read_at: n.read_at }).eq("id", n.id);
+      }
+      if (n.kind === "request_new") showPage("profile");
+    });
+    list.appendChild(li);
+  });
+}
+
+async function loadNotifications() {
+  if (!currentUser) return;
+  const { data, error } = await sb
+    .from("notifications")
+    .select("id,kind,data,read_at,created_at")
+    .order("created_at", { ascending: false })
+    .limit(30);
+  if (error) return;
+  notifCache = data || [];
+  updateBell();
+  if (!$("page-notifications").classList.contains("hidden")) renderNotifications();
+}
+
+function startNotifPolling() {
+  stopNotifPolling();
+  loadNotifications();
+  notifPoll = setInterval(() => {
+    if (!document.hidden) loadNotifications();
+  }, 60000);
+}
+
+function stopNotifPolling() {
+  clearInterval(notifPoll);
+  notifPoll = null;
+  notifCache = [];
+  updateBell();
+}
+
+$("bell-btn").addEventListener("click", () => showPage("notifications"));
+
+$("notif-read-all").addEventListener("click", async () => {
+  if (!notifCache.some((n) => !n.read_at)) return;
+  const now = new Date().toISOString();
+  const { error } = await sb.from("notifications").update({ read_at: now }).is("read_at", null);
+  if (error) return notice(error.message);
+  notifCache.forEach((n) => { if (!n.read_at) n.read_at = now; });
+  updateBell();
+  renderNotifications();
+});
+
+$("notif-delete-all").addEventListener("click", async () => {
+  if (!notifCache.length || !confirm(t("notifDeleteConfirm"))) return;
+  const { error } = await sb.from("notifications").delete().in("id", notifCache.map((n) => n.id));
+  if (error) return notice(error.message);
+  notifCache = [];
+  updateBell();
+  renderNotifications();
 });
 
 // ---------- Start ----------
