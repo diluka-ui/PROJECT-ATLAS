@@ -27,7 +27,7 @@ Password reset by email code: Implemented + Tested + Deployed.
 | Password reset with 6-digit email code | Implemented, Tested, Deployed |
 | New-device login alerts | Implemented, Deployed (alert email needs RESEND_API_KEY on Render; email not yet tested) |
 | Plan tiers data model: Free / Plus / Pro / Business / ATLAS ONE | Implemented (tables + read-only RLS) |
-| Manual billing (bank transfer, plan request, owner approval, expiry, audit log) | Implemented, applied; live end-to-end test pending |
+| Manual billing (bank transfer, plan request, owner approval, expiry, audit log) | Implemented, Tested, Deployed |
 | PayHere card billing | Implemented, off; sandbox test paused |
 | Control Center dashboard (account, security, subscriptions, devices) | Implemented, Tested, Deployed (basic, on Profile page) |
 

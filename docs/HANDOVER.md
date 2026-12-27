@@ -28,7 +28,7 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 | /summarize rate limit (per user: 10/hour, 30/day, env-configurable) | Deployed; normal summarize tested live, 429 path only unit-tested |
 | Plan tiers data model (plans, user_plans; Free/Plus/Pro/Business/ATLAS ONE) | Applied to Supabase 2026-12-22, RLS checked. Prices/limits live in plans (price_lkr, billing_period_months, storage, AI quota) |
 | PayHere billing (/billing/checkout, /billing/payhere/notify, orders table, Upgrade button on plan cards) | Implemented; unit-tested (signature, amount check, activate/stop) and browser-tested with mocks. SANDBOX test with real PayHere pending; stays OFF until PAYHERE_* + SUPABASE_SERVICE_KEY are set on Render |
-| Manual billing (bank transfer + owner approval): plan_requests, app_settings payment text, admin approve/reject, plan expiry | Implemented by owner (commits e2ceb6e, bc3e304); applied to Supabase; reviewed 2026-12-26 (non-admin calls to admin/approve/expire/payhere functions rejected with 42501; advisors clean apart from intentional warnings). Full end-to-end live test with a second account still to do |
+| Manual billing (bank transfer + owner approval): plan_requests, app_settings payment text, admin approve/reject, plan expiry | Implemented by owner (commits e2ceb6e, bc3e304); applied to Supabase; reviewed 2026-12-26 (non-admin calls to admin/approve/expire/payhere functions rejected with 42501; advisors clean apart from intentional warnings). Live end-to-end test with a second account passed (owner, 2026-12-27) |
 | Password Manager (Passwords tab: encrypted entries, generator 8-64 chars, strength meter, show/copy with 30 s clipboard clear) | Implemented, tested live, deployed (also browser-tested with mocks: ciphertext-only storage, vault password change re-encrypts entries) |
 | Search (Home: notes text, file names, password title/username/website; never the secret) | Implemented, tested live, deployed |
 | Notifications (bell + page; plan request/approve/reject, plan ended, 3-day expiry warning, new device) | DB applied 2026-12-27 and trigger-tested (rolled back); UI tested live, deployed |
@@ -119,7 +119,7 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 3. Confirm Render instance type is Free.
 
 ## Next steps
-1. Live-test manual billing with a second account (request, approve, renew, reject, cancel, expiry); put real bank details in app_settings payment_instructions.
+1. Make sure real bank details are in app_settings payment_instructions (SQL editor).
 2. Optionally: admin notification for new requests, approval email (alert emails are not planned; Resend not needed for now).
 3. Optionally live-test the /summarize 429 limit (lower SUMMARIZE_PER_HOUR temporarily).
 4. PayHere sandbox test later (docs/PAYHERE_SETUP.md) if a gateway is wanted; live needs PAYHERE_SANDBOX=false.
