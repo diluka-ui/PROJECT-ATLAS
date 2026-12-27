@@ -34,9 +34,9 @@ Password reset by email code: Implemented + Tested + Deployed.
 ### Phase B: Services that fit the Device-First design
 | Item | Status |
 |---|---|
-| ATLAS Password Manager (encrypted vault, generator, strength checker) | Implemented (device-only, no cloud backup yet); live test pending |
-| ATLAS Search (notes, file names, passwords; on-device) | Implemented (AI-powered search still Planned); live test pending |
-| ATLAS Notifications (security, subscription) | Implemented in-app (bell); AI notices and push still Planned; live test pending |
+| ATLAS Password Manager (encrypted vault, generator, strength checker) | Implemented, Tested, Deployed (device-only, no cloud backup yet) |
+| ATLAS Search (notes, file names, passwords; on-device) | Implemented, Tested, Deployed (AI-powered search still Planned) |
+| ATLAS Notifications (security, subscription) | Implemented, Tested, Deployed in-app (bell); AI notices and push still Planned |
 | ATLAS Backup Vault (scheduled backup, version history, recovery) | Planned |
 | ATLAS Contacts | Planned |
 | ATLAS Support / Status pages | Planned |
