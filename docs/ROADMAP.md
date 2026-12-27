@@ -1,6 +1,6 @@
 # PROJECT ATLAS: Future Roadmap
 
-Last updated: 2026-12-21
+Last updated: 2026-12-27
 Status legend: Planned / Implemented / Tested / Deployed.
 Items marked Planned are not implemented yet. Completed items are marked in the tables below.
 
@@ -26,7 +26,9 @@ Password reset by email code: Implemented + Tested + Deployed.
 | 6-digit Email OTP (signup verification, resend) | Implemented, Tested, Deployed |
 | Password reset with 6-digit email code | Implemented, Tested, Deployed |
 | New-device login alerts | Implemented, Deployed (alert email needs RESEND_API_KEY on Render; email not yet tested) |
-| Plan tiers data model: Free / Plus / Pro / Business / ATLAS ONE | Implemented (tables + read-only RLS); PayHere billing implemented, sandbox test pending |
+| Plan tiers data model: Free / Plus / Pro / Business / ATLAS ONE | Implemented (tables + read-only RLS) |
+| Manual billing (bank transfer, plan request, owner approval, expiry, audit log) | Implemented, applied; live end-to-end test pending |
+| PayHere card billing | Implemented, off; sandbox test paused |
 | Control Center dashboard (account, security, subscriptions, devices) | Implemented, Tested, Deployed (basic, on Profile page) |
 
 ### Phase B: Services that fit the Device-First design
@@ -78,5 +80,5 @@ Password reset by email code: Implemented + Tested + Deployed.
 
 ## Open questions before Phase D
 - Where ad videos are hosted and how views are verified.
-- Payment provider for paid tiers.
+- Payment provider for paid tiers (manual bank transfer for now; PayHere is built but off; other gateways checked: Stripe not available in Sri Lanka).
 - Legal pages: privacy policy and terms (needed before public launch).

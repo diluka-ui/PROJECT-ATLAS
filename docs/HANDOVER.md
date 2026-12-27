@@ -1,6 +1,6 @@
 # PROJECT-ATLAS: Development Handover Update
 
-Last updated: 2026-12-21
+Last updated: 2026-12-27
 
 ## Architecture decisions (approved by owner)
 - Device-First storage: notes and files live in IndexedDB on the device, encrypted with AES-GCM.
@@ -28,6 +28,8 @@ Last updated: 2026-12-21
 | /summarize rate limit (per user: 10/hour, 30/day, env-configurable) | Deployed; normal summarize tested live, 429 path only unit-tested |
 | Plan tiers data model (plans, user_plans; Free/Plus/Pro/Business/ATLAS ONE) | Applied to Supabase 2026-12-22, RLS checked. Prices/limits live in plans (price_lkr, billing_period_months, storage, AI quota) |
 | PayHere billing (/billing/checkout, /billing/payhere/notify, orders table, Upgrade button on plan cards) | Implemented; unit-tested (signature, amount check, activate/stop) and browser-tested with mocks. SANDBOX test with real PayHere pending; stays OFF until PAYHERE_* + SUPABASE_SERVICE_KEY are set on Render |
+| Manual billing (bank transfer + owner approval): plan_requests, app_settings payment text, admin approve/reject, plan expiry | Implemented by owner (commits e2ceb6e, bc3e304); applied to Supabase; reviewed 2026-12-26 (non-admin calls to admin/approve/expire/payhere functions rejected with 42501; advisors clean apart from intentional warnings). Full end-to-end live test with a second account still to do |
+| Billing audit log (private.billing_audit, append-only) | Implemented, applied |
 | Control Center (Profile: plan, email status, last sign-in, vault state, devices) | Implemented, tested live, deployed |
 | New-device login alerts (/device/register + devices table) | Device registration deployed and tested live; alert emails stay OFF until RESEND_API_KEY is set on Render (email sending not tested) |
 | Profile trigger + profile name edit | Implemented, tested |
@@ -55,9 +57,25 @@ Last updated: 2026-12-21
   SUPABASE_SERVICE_KEY (Supabase secret key; lets the backend write user_plans/orders).
   PAYHERE_SANDBOX defaults to true; set it to false only after PayHere approves the live account.
   Optional: SITE_URL, BACKEND_URL. /health shows billing_enabled and payhere_sandbox.
-- Billing rules: a Free user can buy one plan; recurrence = plans.billing_period_months, amount = plans.price_lkr
+- Manual billing (current way to sell plans):
+  1. User opens Profile > plan cards > "Request plan", sees payment instructions (app_settings key payment_instructions,
+     edit with SQL), pays by bank transfer, optionally writes a reference note, sends the request. One pending request per user.
+  2. The owner (Supabase user listed in private.billing_admins; seeded with atlas.service.worker@gmail.com) sees
+     "Admin: pending requests" in the same page and presses Approve or Reject (asks to confirm).
+  3. Approve (admin_decide_plan_request -> approve_plan_request) sets user_plans.plan_id and expires_at = now + plans.billing_period_months.
+     Same plan renewed before expiry adds time on top of the remaining time. A different plan starts from today (no proration).
+     Blocked while the user has an active PayHere subscription.
+  4. expire_plans() runs daily by pg_cron (job expire-plans, 00:05 Colombo) and returns expired users to Free.
+     ai_quota and storage_has_room already treat an expired plan as Free (private.live_plan).
+  5. Every approve/reject/PayHere payment/chargeback is written to private.billing_audit (append-only, no client access).
+  Add another admin: insert the user's id into private.billing_admins (SQL editor). The admin functions check is_billing_admin().
+  Migrations: supabase/migrations/20261222_manual_billing_admin_and_expiry.sql and 20261222_billing_audit_payhere_tx.sql.
+  Not built: admin notification of new requests, email to the user on approval, proration.
+- PayHere (optional, later): the backend now calls DB functions payhere_apply / payhere_stop (one transaction, duplicate payment ids ignored,
+  3 days grace for late renewals, chargeback removes only that period). Sandbox signup is paused.
+- PayHere billing rules: a Free user can buy one plan; recurrence = plans.billing_period_months, amount = plans.price_lkr
   (change prices with SQL, no code change). The plan is set ONLY by the PayHere server notification after the
-  md5sig, order, amount and currency checks. RECURRING_STOPPED/COMPLETE or chargeback returns the user to Free.
+  md5sig, order, amount and currency checks. RECURRING_STOPPED/COMPLETE keeps the paid time until expiry; a chargeback removes that period.
 - Not built yet: self-service cancel, switching between paid plans, invoices. A merchant can cancel in the PayHere dashboard.
 - Database: database/orders.sql (applied). The orders table has RLS with no policies: only the backend can use it.
 - Setup steps: docs/PAYHERE_SETUP.md.
@@ -86,7 +104,8 @@ Last updated: 2026-12-21
 3. Confirm Render instance type is Free.
 
 ## Next steps
-1. Set RESEND_API_KEY (+ verified domain) on Render, then test a new-device alert with a second browser.
-2. Optionally live-test the /summarize 429 limit (lower SUMMARIZE_PER_HOUR temporarily).
-3. PayHere sandbox test (docs/PAYHERE_SETUP.md), then live account approval and PAYHERE_SANDBOX=false.
-4. Self-service cancel (PayHere Subscription Manager API) and plan switching, then Phase B services.
+1. Live-test manual billing with a second account (request, approve, renew, reject, cancel, expiry); put real bank details in app_settings payment_instructions.
+2. Optionally: admin notification for new requests, approval email (alert emails are not planned; Resend not needed for now).
+3. Optionally live-test the /summarize 429 limit (lower SUMMARIZE_PER_HOUR temporarily).
+4. PayHere sandbox test later (docs/PAYHERE_SETUP.md) if a gateway is wanted; live needs PAYHERE_SANDBOX=false.
+5. Phase B services (Password Manager, Search, Notifications).
