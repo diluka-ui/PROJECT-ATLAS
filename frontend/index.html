@@ -148,6 +148,25 @@
         <div id="search-results" class="search-results"></div>
       </div>
 
+      <div id="due-box" class="card hidden">
+        <p class="label" data-i18n="remDueTitle"></p>
+        <ul id="due-list" class="notes"></ul>
+      </div>
+
+      <div class="card">
+        <p class="label" data-i18n="apps"></p>
+        <div class="apps-grid">
+          <button type="button" class="app-tile" data-go="contacts" data-i18n="contacts"></button>
+          <button type="button" class="app-tile" data-go="projects" data-i18n="projects"></button>
+          <button type="button" class="app-tile" data-go="reminders" data-i18n="reminders"></button>
+          <button type="button" class="app-tile" data-go="backup" data-i18n="backupVault"></button>
+          <button type="button" class="app-tile" data-go="translate" data-i18n="translate"></button>
+          <button type="button" class="app-tile" data-go="studio" data-i18n="studio"></button>
+          <button type="button" class="app-tile" data-go="support" data-i18n="support"></button>
+          <button type="button" class="app-tile" data-go="status" data-i18n="status"></button>
+        </div>
+      </div>
+
       <div class="card">
         <p class="muted" data-i18n="homeInfo"></p>
         <button id="go-notes" class="btn" data-i18n="openNotes"></button>
@@ -278,6 +297,198 @@
       </div>
     </div>
 
+    <!-- CONTACTS -->
+    <div id="page-contacts" class="page hidden">
+      <button class="ghost small back" type="button" data-go="home" data-i18n="back"></button>
+      <div class="card" data-gate-locked>
+        <p class="muted center" data-i18n="unlockFirst"></p>
+        <button class="btn" type="button" data-go="notes" data-i18n="goNotes"></button>
+      </div>
+      <div class="card hidden" data-gate-open>
+        <form id="ct-form" class="form" autocomplete="off">
+          <input id="ct-name" type="text" maxlength="120" data-i18n-ph="ctName" required>
+          <input id="ct-phone" type="tel" maxlength="40" data-i18n-ph="ctPhone">
+          <input id="ct-email" type="email" maxlength="200" data-i18n-ph="ctEmail">
+          <input id="ct-org" type="text" maxlength="120" data-i18n-ph="ctOrg">
+          <textarea id="ct-note" rows="2" maxlength="500" data-i18n-ph="ctNote"></textarea>
+          <button id="ct-save" type="submit" class="btn"></button>
+          <button id="ct-cancel" type="button" class="ghost hidden" data-i18n="cancel"></button>
+        </form>
+        <input id="ct-search" type="search" class="search" autocomplete="off" data-i18n-ph="ctSearch">
+        <ul id="ct-list" class="notes"></ul>
+        <button id="ct-export" type="button" class="ghost small" data-i18n="ctExport"></button>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div id="page-projects" class="page hidden">
+      <button class="ghost small back" type="button" data-go="home" data-i18n="back"></button>
+      <div class="card" data-gate-locked>
+        <p class="muted center" data-i18n="unlockFirst"></p>
+        <button class="btn" type="button" data-go="notes" data-i18n="goNotes"></button>
+      </div>
+      <div class="card hidden" data-gate-open>
+        <div id="pj-main">
+          <form id="pj-form" class="form" autocomplete="off">
+            <input id="pj-name" type="text" maxlength="120" data-i18n-ph="pjName" required>
+            <button type="submit" class="btn" data-i18n="pjAdd"></button>
+          </form>
+          <ul id="pj-list" class="notes"></ul>
+        </div>
+        <div id="pj-detail" class="hidden">
+          <button id="pj-back" type="button" class="ghost small" data-i18n="pjAll"></button>
+          <p id="pj-title" class="big"></p>
+          <div class="pw-meter"><span id="pj-bar"></span></div>
+          <p id="pj-progress" class="muted pw-meter-label"></p>
+          <form id="tk-form" class="form" autocomplete="off">
+            <input id="tk-title" type="text" maxlength="200" data-i18n-ph="tkTitle" required>
+            <input id="tk-due" type="date">
+            <button type="submit" class="btn" data-i18n="tkAdd"></button>
+          </form>
+          <ul id="tk-list" class="notes"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- REMINDERS -->
+    <div id="page-reminders" class="page hidden">
+      <button class="ghost small back" type="button" data-go="home" data-i18n="back"></button>
+      <div class="card" data-gate-locked>
+        <p class="muted center" data-i18n="unlockFirst"></p>
+        <button class="btn" type="button" data-go="notes" data-i18n="goNotes"></button>
+      </div>
+      <div class="card hidden" data-gate-open>
+        <form id="rm-form" class="form" autocomplete="off">
+          <input id="rm-title" type="text" maxlength="200" data-i18n-ph="rmTitle" required>
+          <input id="rm-due" type="datetime-local" required>
+          <button type="submit" class="btn" data-i18n="rmAdd"></button>
+        </form>
+        <ul id="rm-list" class="notes"></ul>
+        <p class="muted center file-hint" data-i18n="rmHint"></p>
+      </div>
+    </div>
+
+    <!-- BACKUP VAULT -->
+    <div id="page-backup" class="page hidden">
+      <button class="ghost small back" type="button" data-go="home" data-i18n="back"></button>
+      <div class="card" data-gate-locked>
+        <p class="muted center" data-i18n="unlockFirst"></p>
+        <button class="btn" type="button" data-go="notes" data-i18n="goNotes"></button>
+      </div>
+      <div class="card hidden" data-gate-open>
+        <p class="muted" data-i18n="bkInfo"></p>
+        <input id="bk-label" type="text" maxlength="60" data-i18n-ph="bkLabel">
+        <button id="bk-now" type="button" class="btn" data-i18n="bkNow"></button>
+        <label class="check-row"><input id="bk-auto" type="checkbox"> <span data-i18n="bkAuto"></span></label>
+        <p id="bk-last" class="muted pw-meter-label"></p>
+        <input id="bk-pass" type="password" autocomplete="off" data-i18n-ph="bkPass">
+        <ul id="bk-list" class="notes"></ul>
+        <p class="muted center file-hint" data-i18n="bkFilesNote"></p>
+      </div>
+    </div>
+
+    <!-- TRANSLATE -->
+    <div id="page-translate" class="page hidden">
+      <button class="ghost small back" type="button" data-go="home" data-i18n="back"></button>
+      <div class="card">
+        <div class="lang-row">
+          <select id="tr-source">
+            <option value="auto" data-i18n="langAuto"></option>
+            <option value="en">English</option>
+            <option value="si">සිංහල</option>
+            <option value="ta">தமிழ்</option>
+          </select>
+          <button id="tr-swap" type="button" class="ghost small" aria-label="swap">⇄</button>
+          <select id="tr-target">
+            <option value="en">English</option>
+            <option value="si">සිංහල</option>
+            <option value="ta">தமிழ்</option>
+          </select>
+        </div>
+        <textarea id="tr-input" rows="5" maxlength="8000" data-i18n-ph="trInput"></textarea>
+        <button id="tr-go" type="button" class="btn" data-i18n="trGo"></button>
+        <div id="tr-out" class="ai-result hidden"></div>
+        <button id="tr-copy" type="button" class="ghost small hidden" data-i18n="copy"></button>
+        <p class="muted center file-hint" data-i18n="aiWarningShort"></p>
+      </div>
+    </div>
+
+    <!-- STUDIO -->
+    <div id="page-studio" class="page hidden">
+      <button class="ghost small back" type="button" data-go="home" data-i18n="back"></button>
+      <div class="card">
+        <div class="form">
+          <select id="st-task">
+            <option value="write" data-i18n="stWrite"></option>
+            <option value="rewrite" data-i18n="stRewrite" selected></option>
+            <option value="proofread" data-i18n="stProofread"></option>
+            <option value="shorten" data-i18n="stShorten"></option>
+            <option value="expand" data-i18n="stExpand"></option>
+            <option value="prompt" data-i18n="stPrompt"></option>
+          </select>
+          <div class="lang-row">
+            <select id="st-tone">
+              <option value="neutral" data-i18n="toneNeutral"></option>
+              <option value="formal" data-i18n="toneFormal"></option>
+              <option value="friendly" data-i18n="toneFriendly"></option>
+            </select>
+            <select id="st-lang">
+              <option value="auto" data-i18n="langSame"></option>
+              <option value="en">English</option>
+              <option value="si">සිංහල</option>
+              <option value="ta">தமிழ்</option>
+            </select>
+          </div>
+          <textarea id="st-input" rows="6" maxlength="8000" data-i18n-ph="stInput"></textarea>
+          <button id="st-go" type="button" class="btn" data-i18n="stGo"></button>
+          <div id="st-out" class="ai-result hidden"></div>
+          <div class="tools">
+            <button id="st-copy" type="button" class="ghost small hidden" data-i18n="copy"></button>
+            <button id="st-note" type="button" class="ghost small hidden" data-i18n="stSaveNote"></button>
+          </div>
+          <p class="muted center file-hint" data-i18n="aiWarningShort"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPPORT -->
+    <div id="page-support" class="page hidden">
+      <button class="ghost small back" type="button" data-go="home" data-i18n="back"></button>
+      <div class="card">
+        <p class="label" data-i18n="faqTitle"></p>
+        <details class="faq"><summary data-i18n="faq1q"></summary><p data-i18n="faq1a"></p></details>
+        <details class="faq"><summary data-i18n="faq2q"></summary><p data-i18n="faq2a"></p></details>
+        <details class="faq"><summary data-i18n="faq3q"></summary><p data-i18n="faq3a"></p></details>
+        <details class="faq"><summary data-i18n="faq4q"></summary><p data-i18n="faq4a"></p></details>
+        <details class="faq"><summary data-i18n="faq5q"></summary><p data-i18n="faq5a"></p></details>
+        <details class="faq"><summary data-i18n="faq6q"></summary><p data-i18n="faq6a"></p></details>
+      </div>
+      <div class="card">
+        <p class="label" data-i18n="spNew"></p>
+        <form id="sp-form" class="form" autocomplete="off">
+          <input id="sp-subject" type="text" maxlength="120" data-i18n-ph="spSubject" required>
+          <textarea id="sp-message" rows="4" maxlength="2000" data-i18n-ph="spMessage" required></textarea>
+          <button id="sp-send" type="submit" class="btn" data-i18n="spSend"></button>
+        </form>
+        <p class="label cc-sub" data-i18n="spMine"></p>
+        <ul id="sp-list" class="notes"></ul>
+      </div>
+      <div id="sp-admin-box" class="card hidden">
+        <p class="label" data-i18n="spAdmin"></p>
+        <ul id="sp-admin-list" class="notes"></ul>
+      </div>
+    </div>
+
+    <!-- STATUS -->
+    <div id="page-status" class="page hidden">
+      <button class="ghost small back" type="button" data-go="home" data-i18n="back"></button>
+      <div class="card">
+        <p id="status-summary" class="big"></p>
+        <ul id="status-list" class="notes"></ul>
+        <button id="status-recheck" type="button" class="ghost small" data-i18n="stRecheck"></button>
+      </div>
+    </div>
+
     <!-- PROFILE -->
     <div id="page-profile" class="page hidden">
       <div class="card">
@@ -402,6 +613,11 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/vault.js"></script>
   <script src="js/passwords.js"></script>
+  <script src="js/i18n-apps.js"></script>
+  <script src="js/apps.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/support.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

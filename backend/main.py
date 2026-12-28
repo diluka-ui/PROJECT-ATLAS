@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from urllib.parse import parse_qs
 
+import ai
 import billing
 import devices
 from ratelimit import RateLimiter
@@ -32,6 +33,8 @@ SUMMARIZE_PER_HOUR = int(os.environ.get("SUMMARIZE_PER_HOUR", "10"))
 SUMMARIZE_PER_DAY = int(os.environ.get("SUMMARIZE_PER_DAY", "30"))
 summarize_limiter = RateLimiter([(SUMMARIZE_PER_HOUR, 3600), (SUMMARIZE_PER_DAY, 86400)])
 device_limiter = RateLimiter([(30, 3600)])
+translate_limiter = RateLimiter([(SUMMARIZE_PER_HOUR * 3, 3600), (SUMMARIZE_PER_DAY * 3, 86400)])
+studio_limiter = RateLimiter([(SUMMARIZE_PER_HOUR * 3, 3600), (SUMMARIZE_PER_DAY * 3, 86400)])
 
 # New-device alert emails (Resend HTTP API). Alerts stay off until the key is set.
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
@@ -61,7 +64,7 @@ BILLING = (
 )
 checkout_limiter = RateLimiter([(5, 3600)])
 
-app = FastAPI(title="PROJECT-ATLAS API", version="0.4.0")
+app = FastAPI(title="PROJECT-ATLAS API", version="0.5.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -108,11 +111,70 @@ async def ai_quota(authorization: str, consume: bool) -> bool:
     raise HTTPException(status_code=503, detail="Could not check your AI quota. Please try again.")
 
 
+class TranslateRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=8000)
+    source: str = "auto"
+    target: str = "en"
+
+
+class StudioRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=8000)
+    task: str = "rewrite"
+    tone: str = "neutral"
+    language: str = "auto"
+
+
+async def run_ai(prompt, limiter, user, authorization):
+    """Shared flow for AI features: key check, per-user rate limit, plan quota, Gemini call, count usage."""
+    if not GEMINI_API_KEY:
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not set on the server")
+    allowed, retry = limiter.check(user["id"])
+    if not allowed:
+        minutes = max(1, (retry + 59) // 60)
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many AI requests. Please try again in about {minutes} minute(s).",
+            headers={"Retry-After": str(retry)},
+        )
+    if not await ai_quota(authorization, False):
+        raise HTTPException(status_code=429, detail="You have used all AI requests for this month.")
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            text = await ai.generate(client, GEMINI_API_KEY, GEMINI_MODEL, prompt)
+    except ai.AIError as e:
+        log.error("AI error %s: %s", e.status, e.detail)
+        raise HTTPException(status_code=e.status, detail=e.detail)
+    try:
+        await ai_quota(authorization, True)
+    except HTTPException:
+        pass  # Already logged; do not lose a result the user waited for.
+    return text
+
+
+@app.post("/translate")
+async def translate(body: TranslateRequest, authorization: str = Header(default=""), user=Depends(current_user)):
+    try:
+        prompt = ai.translate_prompt(body.text, body.source, body.target)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return {"translation": await run_ai(prompt, translate_limiter, user, authorization)}
+
+
+@app.post("/studio")
+async def studio(body: StudioRequest, authorization: str = Header(default=""), user=Depends(current_user)):
+    try:
+        prompt = ai.studio_prompt(body.task, body.text, body.tone, body.language)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return {"result": await run_ai(prompt, studio_limiter, user, authorization)}
+
+
 @app.get("/health")
 def health():
     return {
         "status": "ok",
         "service": "PROJECT-ATLAS",
+        "version": app.version,
         "model": GEMINI_MODEL,
         "gemini_key_set": bool(GEMINI_API_KEY),
         "device_alerts_enabled": bool(RESEND_API_KEY),

@@ -149,10 +149,10 @@ const I18N = {
     passwords: "Passwords", pwTitle: "Title (e.g. Gmail)", pwUser: "Username / email", pwPass: "Password", pwUrl: "Website (optional)", pwNote: "Note (optional)",
     pwGenerate: "Generate strong password", pwLen: "Length", pwSave: "Save entry", pwUpdate: "Update entry", pwShow: "Show", pwHide: "Hide", pwCopy: "Copy password",
     pwCopied: "Copied. The clipboard is cleared after 30 seconds.", pwCopyFail: "Could not copy.", pwNone: "No saved passwords yet.", pwSearch: "Search passwords",
-    pwHint: "Saved only on this device and encrypted with your vault password. Not included in cloud backup, so keep your own safe copy elsewhere.",
+    pwHint: "Saved on this device, encrypted with your vault password. Turn on Backup Vault (Home > Apps) to keep an encrypted cloud copy.",
     pwDelConfirm: "Delete this entry?", pwNeedTitle: "Enter a title.", pwNeedPass: "Enter a password.", pwNoType: "Choose at least one character type.",
     pwS0: "Very weak", pwS1: "Weak", pwS2: "Fair", pwS3: "Good", pwS4: "Strong",
-    searchAll: "Search notes, files and passwords", searchLocked: "Unlock the vault to search.", searchNone: "No results.",
+    searchAll: "Search notes, files, passwords and contacts", searchLocked: "Unlock the vault to search.", searchNone: "No results.",
     notifTitle: "Notifications", notifNone: "No notifications.", notifMarkAll: "Mark all as read", notifDeleteAll: "Delete all", notifDeleteConfirm: "Delete all notifications?",
     n_request_new: "New plan request: {email} wants {plan}.", n_request_approved: "Your {plan} plan was approved. Valid until {expires}.",
     n_request_rejected: "Your {plan} plan request was rejected.", n_plan_ended: "Your {plan} plan has ended. You are back on Free.",
@@ -341,10 +341,10 @@ const I18N = {
     passwords: "මුරපද", pwTitle: "මාතෘකාව (උදා: Gmail)", pwUser: "පරිශීලක නාමය / ඊමේල්", pwPass: "මුරපදය", pwUrl: "වෙබ් අඩවිය (අවශ්‍ය නම්)", pwNote: "සටහන (අවශ්‍ය නම්)",
     pwGenerate: "ශක්තිමත් මුරපදයක් සාදන්න", pwLen: "දිග", pwSave: "සුරකින්න", pwUpdate: "යාවත්කාලීන කරන්න", pwShow: "පෙන්වන්න", pwHide: "සඟවන්න", pwCopy: "මුරපදය පිටපත් කරන්න",
     pwCopied: "පිටපත් කළා. තත්පර 30කින් clipboard එක හිස් වේ.", pwCopyFail: "පිටපත් කළ නොහැකි විය.", pwNone: "සුරකින ලද මුරපද තාම නැත.", pwSearch: "මුරපද සොයන්න",
-    pwHint: "මෙම උපාංගයේ පමණක් සුරකින අතර vault මුරපදයෙන් සංකේතනය කෙරේ. Cloud backup එකට ඇතුළත් නොවේ, ඒ නිසා ඔබේම ආරක්ෂිත පිටපතක් වෙනත් තැනක තබාගන්න.",
+    pwHint: "මෙම උපාංගයේ සුරකින අතර vault මුරපදයෙන් සංකේතනය කෙරේ. සංකේතිත cloud පිටපතක් තබාගැනීමට Backup Vault (මුල් පිටුව > යෙදුම්) සක්‍රිය කරන්න.",
     pwDelConfirm: "මෙම සටහන මකන්නද?", pwNeedTitle: "මාතෘකාවක් ඇතුළත් කරන්න.", pwNeedPass: "මුරපදයක් ඇතුළත් කරන්න.", pwNoType: "අක්ෂර වර්ගයක් අවම වශයෙන් එකක් තෝරන්න.",
     pwS0: "ඉතා දුර්වල", pwS1: "දුර්වල", pwS2: "මධ්‍යම", pwS3: "හොඳයි", pwS4: "ශක්තිමත්",
-    searchAll: "සටහන්, ගොනු, මුරපද සොයන්න", searchLocked: "සෙවීමට vault එක අගුළු හරින්න.", searchNone: "ප්‍රතිඵල නැත.",
+    searchAll: "සටහන්, ගොනු, මුරපද, සම්බන්ධතා සොයන්න", searchLocked: "සෙවීමට vault එක අගුළු හරින්න.", searchNone: "ප්‍රතිඵල නැත.",
     notifTitle: "දැනුම්දීම්", notifNone: "දැනුම්දීම් නැත.", notifMarkAll: "සියල්ල කියවූ ලෙස සලකුණු කරන්න", notifDeleteAll: "සියල්ල මකන්න", notifDeleteConfirm: "සියලු දැනුම්දීම් මකන්නද?",
     n_request_new: "නව plan ඉල්ලීමක්: {email} ට {plan} ඕනි.", n_request_approved: "ඔබේ {plan} plan එක අනුමත විය. {expires} දක්වා වලංගුයි.",
     n_request_rejected: "ඔබේ {plan} plan ඉල්ලීම ප්‍රතික්ෂේප විය.", n_plan_ended: "ඔබේ {plan} plan එක අවසන් විය. දැන් Free plan එකේ ඇත.",
@@ -500,6 +500,7 @@ function applyI18n() {
   updateHome();
   renderControlCenter();
   renderNotifications();
+  rerenderApps();
 }
 
 document.querySelectorAll('[data-action="theme"]').forEach((b) => {
@@ -969,9 +970,11 @@ $("logout-btn").addEventListener("click", async () => {
 });
 
 // ---------- Navigation ----------
+const pageHooks = {}; // page name -> function run when the page opens (set by apps.js, backup.js, support.js)
+
 function showPage(name) {
-  ["home", "notes", "files", "passwords", "notifications", "profile"].forEach((p) => {
-    $("page-" + p).classList.toggle("hidden", p !== name);
+  document.querySelectorAll(".page").forEach((el) => {
+    el.classList.toggle("hidden", el.id !== "page-" + name);
   });
 
   document.querySelectorAll(".nav-btn").forEach((b) => {
@@ -982,7 +985,12 @@ function showPage(name) {
 
   if (name === "profile" && currentUser) loadControlCenter();
   if (name === "notifications" && currentUser) { renderNotifications(); loadNotifications(); }
+  if (pageHooks[name] && currentUser) pageHooks[name]();
 }
+
+document.querySelectorAll("[data-go]").forEach((b) => {
+  b.addEventListener("click", () => showPage(b.dataset.go));
+});
 
 document.querySelectorAll(".nav-btn").forEach((b) => {
   b.addEventListener("click", () => showPage(b.dataset.page));
@@ -1024,6 +1032,7 @@ async function showView(session) {
     resetNoteForm();
     clearPasswordsUI();
     clearSearch();
+    clearAppsUI();
     stopNotifPolling();
     $("ai-result").classList.add("hidden");
     updateHome();
@@ -1735,8 +1744,12 @@ async function refreshVaultUI() {
     await renderNotes();
     await renderFiles();
     await renderPasswords();
+    await refreshAppsAfterUnlock();
+    maybeAutoBackup();
     return;
   }
+
+  clearAppsUI();
 
   updateHome();
 
@@ -1784,6 +1797,7 @@ $("lock-btn").addEventListener("click", async () => {
   resetNoteForm();
   clearPasswordsUI();
   clearSearch();
+  clearAppsUI();
   $("ai-result").classList.add("hidden");
 
   await refreshVaultUI();
@@ -2624,7 +2638,9 @@ async function runSearch() {
     return;
   }
 
-  const [notes, files, pws] = await Promise.all([Vault.listNotes(), Vault.listFiles(), Vault.listPasswords()]);
+  const [notes, files, pws, contacts] = await Promise.all([
+    Vault.listNotes(), Vault.listFiles(), Vault.listPasswords(), Vault.listRecords("contact"),
+  ]);
   if (seq !== searchSeq) return; // a newer search started
 
   const snippet = (n) => {
@@ -2643,7 +2659,11 @@ async function runSearch() {
     .filter((p) => (p.title + " " + p.user + " " + p.url).toLowerCase().includes(q))
     .map((p) => ({ title: p.title, sub: p.user }));
 
-  if (!nRows.length && !fRows.length && !pRows.length) {
+  const cRows = contacts
+    .filter((c) => [c.name, c.phone, c.email, c.org].join(" ").toLowerCase().includes(q))
+    .map((c) => ({ title: c.name, sub: c.phone || c.email || "" }));
+
+  if (!nRows.length && !fRows.length && !pRows.length && !cRows.length) {
     const p = document.createElement("p");
     p.className = "muted center";
     p.textContent = t("searchNone");
@@ -2657,6 +2677,11 @@ async function runSearch() {
     drawNotes();
   });
   searchSection(box, t("files"), fRows, () => showPage("files"));
+  searchSection(box, t("contacts"), cRows, () => {
+    $("ct-search").value = $("global-search").value.trim();
+    showPage("contacts");
+    drawContacts();
+  });
   searchSection(box, t("passwords"), pRows, () => {
     $("pw-search").value = $("global-search").value.trim();
     showPage("passwords");
@@ -2685,6 +2710,7 @@ function notifText(n) {
     plan: d.plan || "",
     email: d.email || "",
     label: d.label || "",
+    subject: d.subject || "",
     expires: d.expires ? new Date(d.expires).toLocaleDateString() : "",
   });
 }
@@ -2731,6 +2757,7 @@ function renderNotifications() {
         await sb.from("notifications").update({ read_at: n.read_at }).eq("id", n.id);
       }
       if (n.kind === "request_new") showPage("profile");
+      if (n.kind === "ticket_new" || n.kind === "ticket_reply") showPage("support");
     });
     list.appendChild(li);
   });
@@ -2786,6 +2813,13 @@ $("notif-delete-all").addEventListener("click", async () => {
 });
 
 // ---------- Start ----------
+Object.assign(I18N.en, I18N_APPS.en);
+Object.assign(I18N.si, I18N_APPS.si);
+initApps();
+initBackup();
+initAi();
+initSupport();
+
 sb.auth.onAuthStateChange((_event, session) => {
   if (recoveryActive || passwordChangeBusy) return;
   setTimeout(() => showView(session), 0);
