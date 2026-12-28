@@ -57,3 +57,13 @@ app.include_router(api)
 
 @app.get("/")
 def home(): return FileResponse(os.path.join(os.path.dirname(__file__), "index.html"))
+
+@app.get("/privacy")
+def privacy():
+    return Response("Atlas Cloud privacy policy\n\n"
+        "Atlas Cloud is a personal file storage service.\n"
+        "It stores the files you upload in connected storage accounts (Dropbox, Google Drive).\n"
+        "With Google Drive it uses only the drive.file scope: it can access only files it created.\n"
+        "File name, size and storage provider are kept in a database.\n"
+        "Data is not sold or used for advertising. Deleting a file removes it from storage.\n"
+        "Contact: the support email shown on the Google consent screen.\n", media_type="text/plain; charset=utf-8")
