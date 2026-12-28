@@ -128,6 +128,11 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
   3x the /summarize limits, plan AI quota as /summarize). Text limit 8000 characters. Languages: en, si, ta.
 - Migration: supabase/migrations/20261228_snapshots_support.sql (already applied).
 
+## Cache busting
+- frontend/index.html loads every own script and the stylesheet with `?v=20261228a`. When you change any JS/CSS file,
+  change that version text in ALL those tags (same value everywhere, e.g. 20261230a). Otherwise phones may keep an old cached file
+  and show a mix of old and new code.
+
 ## Known limitations
 - Vault password forgotten = notes, files and backups unrecoverable.
 - Clearing browser data loses device data unless a backup exists.
