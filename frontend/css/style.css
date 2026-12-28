@@ -681,3 +681,11 @@ select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(
 .icon-btn svg { flex: none; }
 a.item-text { display: block; color: var(--gold-light); text-decoration: none; word-break: break-all; }
 .pw-meter + .pw-meter-label { margin-top: 2px; }
+
+/* Back buttons and swap button use SVG icons */
+.back { display: inline-flex; align-items: center; gap: 6px; width: auto; flex: none; align-self: flex-start; padding: 8px 14px 8px 8px; font-weight: 600; }
+.back svg, .swap svg { flex: none; display: block; }
+.swap { flex: none; width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.lang-row select { padding: 12px 6px; font-size: 0.9rem; text-overflow: ellipsis; }
+.lang-row .swap { margin: 0; }
+.ghost.small.swap { flex: none; width: 44px; height: 44px; padding: 0; }

@@ -1,10 +1,10 @@
 // Extra translations for the apps added in Phase B/C. Merged into I18N by app.js at start.
 const I18N_APPS = {
   en: {
-    back: "← Home", apps: "Apps", copy: "Copy", copied: "Copied.",
+    back: "Home", apps: "Apps", copy: "Copy", copied: "Copied.",
     contacts: "Contacts", ctName: "Name", ctPhone: "Phone", ctEmail: "Email", ctOrg: "Company / group (optional)", ctNote: "Note (optional)",
     ctSearch: "Search contacts", ctExport: "Export contacts (.vcf)", ctSave: "Save contact", ctUpdate: "Update contact", ctNone: "No contacts yet.", ctDelConfirm: "Delete this contact?",
-    projects: "Projects", pjName: "New project name", pjAdd: "Add project", pjAll: "← All projects", pjNone: "No projects yet.", pjDelConfirm: "Delete this project and all its tasks?",
+    projects: "Projects", pjName: "New project name", pjAdd: "Add project", pjAll: "All projects", pjNone: "No projects yet.", pjDelConfirm: "Delete this project and all its tasks?",
     pjProgress: "{d} of {n} tasks done", tkTitle: "New task", tkAdd: "Add task", tkNone: "No tasks yet.", tkDue: "Due {d}", tkDelConfirm: "Delete this task?",
     ts_todo: "To do", ts_doing: "In progress", ts_done: "Done", tkNext: "Change status",
     reminders: "Reminders", rmTitle: "Remind me to...", rmAdd: "Add reminder", rmNone: "No reminders.", rmDelConfirm: "Delete this reminder?",
@@ -17,7 +17,7 @@ const I18N_APPS = {
     bkDelConfirm: "Delete this backup version?", bkRestoreConfirm: "Merge this backup into this device? Newer items on this device are kept.",
     bkFilesNote: "Files have their own backup on the Files page.", bkTooBig: "The backup is too large for cloud storage (limit about 1 MB).", bkFail: "Backup failed: ",
     bkAutoDone: "Automatic backup saved.",
-    translate: "Translate", langAuto: "Detect language", trInput: "Type or paste text to translate", trGo: "Translate",
+    translate: "Translate", langAuto: "Auto", trInput: "Type or paste text to translate", trGo: "Translate",
     aiWarningShort: "The text is sent to Google Gemini through the PROJECT-ATLAS server. Counts toward your monthly AI requests.",
     aiBusy: "Working...", aiFail: "AI request failed: ",
     studio: "Studio", stWrite: "Write from instructions", stRewrite: "Rewrite / improve", stProofread: "Proofread", stShorten: "Shorten", stExpand: "Expand", stPrompt: "Make an AI prompt",
@@ -39,10 +39,10 @@ const I18N_APPS = {
     n_ticket_new: "New support ticket from {email}: {subject}", n_ticket_reply: "Support replied to \"{subject}\".",
   },
   si: {
-    back: "← මුල් පිටුව", apps: "යෙදුම්", copy: "පිටපත් කරන්න", copied: "පිටපත් කළා.",
+    back: "මුල් පිටුව", apps: "යෙදුම්", copy: "පිටපත් කරන්න", copied: "පිටපත් කළා.",
     contacts: "සම්බන්ධතා", ctName: "නම", ctPhone: "දුරකථනය", ctEmail: "ඊමේල්", ctOrg: "සමාගම / කණ්ඩායම (අවශ්‍ය නම්)", ctNote: "සටහන (අවශ්‍ය නම්)",
     ctSearch: "සම්බන්ධතා සොයන්න", ctExport: "සම්බන්ධතා අපනයනය (.vcf)", ctSave: "සුරකින්න", ctUpdate: "යාවත්කාලීන කරන්න", ctNone: "සම්බන්ධතා තාම නැත.", ctDelConfirm: "මෙම සම්බන්ධතාව මකන්නද?",
-    projects: "ව්‍යාපෘති", pjName: "නව ව්‍යාපෘතියේ නම", pjAdd: "ව්‍යාපෘතිය එක් කරන්න", pjAll: "← සියලු ව්‍යාපෘති", pjNone: "ව්‍යාපෘති තාම නැත.", pjDelConfirm: "මෙම ව්‍යාපෘතියත් එහි කාර්යයන් සියල්ලත් මකන්නද?",
+    projects: "ව්‍යාපෘති", pjName: "නව ව්‍යාපෘතියේ නම", pjAdd: "ව්‍යාපෘතිය එක් කරන්න", pjAll: "සියලු ව්‍යාපෘති", pjNone: "ව්‍යාපෘති තාම නැත.", pjDelConfirm: "මෙම ව්‍යාපෘතියත් එහි කාර්යයන් සියල්ලත් මකන්නද?",
     pjProgress: "කාර්යයන් {n} න් {d} ක් අවසන්", tkTitle: "නව කාර්යය", tkAdd: "කාර්යය එක් කරන්න", tkNone: "කාර්යයන් තාම නැත.", tkDue: "නියමිත දිනය {d}", tkDelConfirm: "මෙම කාර්යය මකන්නද?",
     ts_todo: "කළ යුතු", ts_doing: "කරමින්", ts_done: "අවසන්", tkNext: "තත්ත්වය වෙනස් කරන්න",
     reminders: "සිහිකැඳවීම්", rmTitle: "මට මතක් කරන්න...", rmAdd: "සිහිකැඳවීම එක් කරන්න", rmNone: "සිහිකැඳවීම් නැත.", rmDelConfirm: "මෙම සිහිකැඳවීම මකන්නද?",
@@ -55,7 +55,7 @@ const I18N_APPS = {
     bkDelConfirm: "මෙම backup version එක මකන්නද?", bkRestoreConfirm: "මෙම backup එක මෙම උපාංගයට ඒකාබද්ධ කරන්නද? මෙහි ඇති අලුත් අයිතම ඒ ලෙසම තබාගනී.",
     bkFilesNote: "ගොනු සඳහා Files පිටුවේ වෙනම backup එකක් ඇත.", bkTooBig: "Backup එක cloud ගබඩාවට වඩා විශාලයි (සීමාව MB 1 පමණ).", bkFail: "Backup අසාර්ථකයි: ",
     bkAutoDone: "ස්වයංක්‍රීය backup සුරැකුවා.",
-    translate: "පරිවර්තනය", langAuto: "භාෂාව හඳුනාගන්න", trInput: "පරිවර්තනය කළ යුතු පෙළ ටයිප් කරන්න හෝ paste කරන්න", trGo: "පරිවර්තනය කරන්න",
+    translate: "පරිවර්තනය", langAuto: "ස්වයංක්‍රීය", trInput: "පරිවර්තනය කළ යුතු පෙළ ටයිප් කරන්න හෝ paste කරන්න", trGo: "පරිවර්තනය කරන්න",
     aiWarningShort: "පෙළ PROJECT-ATLAS සේවාදායකය හරහා Google Gemini වෙත යවයි. ඔබේ මාසික AI ඉල්ලීම් වලට ගණනය වේ.",
     aiBusy: "වැඩ කරමින්...", aiFail: "AI ඉල්ලීම අසාර්ථකයි: ",
     studio: "Studio", stWrite: "උපදෙස් වලින් ලියන්න", stRewrite: "නැවත ලියන්න / යහපත් කරන්න", stProofread: "අක්ෂර/ව්‍යාකරණ පරීක්ෂාව", stShorten: "කෙටි කරන්න", stExpand: "දිගු කරන්න", stPrompt: "AI prompt එකක් සාදන්න",
