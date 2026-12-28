@@ -37,17 +37,17 @@ Password reset by email code: Implemented + Tested + Deployed.
 | ATLAS Password Manager (encrypted vault, generator, strength checker) | Implemented, Tested, Deployed (device-only, no cloud backup yet) |
 | ATLAS Search (notes, file names, passwords; on-device) | Implemented, Tested, Deployed (AI-powered search still Planned) |
 | ATLAS Notifications (security, subscription) | Implemented, Tested, Deployed in-app (bell); AI notices and push still Planned |
-| ATLAS Backup Vault (version history, restore, daily auto backup on unlock) | Implemented; live test pending |
-| ATLAS Contacts | Implemented; live test pending |
-| ATLAS Support / Status pages | Implemented; live test pending |
+| ATLAS Backup Vault (version history, restore, daily auto backup on unlock) | Implemented, Tested, Deployed |
+| ATLAS Contacts | Implemented, Tested, Deployed |
+| ATLAS Support / Status pages | Implemented, Tested, Deployed |
 
 ### Phase C: AI-powered services (Gemini via backend)
 | Item | Status |
 |---|---|
-| ATLAS Translate (Sinhala / English / Tamil text) | Implemented; live test pending (document and image text still Planned) |
-| ATLAS Studio (AI writing, rewrite, proofread, prompts) | Implemented; live test pending (documents and presentations still Planned) |
+| ATLAS Translate (Sinhala / English / Tamil text) | Implemented, Tested, Deployed (document and image text still Planned) |
+| ATLAS Studio (AI writing, rewrite, proofread, prompts) | Implemented, Tested, Deployed (documents and presentations still Planned) |
 | ATLAS Automate (scheduled tasks, workflows) | Partly: Reminders implemented; workflows Planned |
-| ATLAS Projects (tasks, progress; team sharing still Planned) | Implemented; live test pending |
+| ATLAS Projects (tasks, progress; team sharing still Planned) | Implemented, Tested, Deployed |
 
 ### Phase D: Monetisation and sharing (needs Phase A tiers first)
 | Item | Status |

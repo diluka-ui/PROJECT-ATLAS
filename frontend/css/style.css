@@ -672,3 +672,12 @@ select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(
 .notes li.clickable { cursor: pointer; }
 .reply-box { margin-top: 6px; padding: 8px; border-radius: 8px; background: var(--item-bg); font-size: 0.88rem; white-space: pre-wrap; }
 .stack { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+
+/* Layout fixes: spacing inside app cards, action buttons, icon buttons, links */
+.stackcol:not(.hidden) { display: flex; flex-direction: column; gap: 12px; }
+.item-actions { align-items: center; }
+.item-actions .ghost.small { flex: none; width: auto; padding: 6px 10px; white-space: nowrap; }
+.icon-btn { flex: none; min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; }
+.icon-btn svg { flex: none; }
+a.item-text { display: block; color: var(--gold-light); text-decoration: none; word-break: break-all; }
+.pw-meter + .pw-meter-label { margin-top: 2px; }

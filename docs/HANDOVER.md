@@ -32,12 +32,12 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 | Password Manager (Passwords tab: encrypted entries, generator 8-64 chars, strength meter, show/copy with 30 s clipboard clear) | Implemented, tested live, deployed (also browser-tested with mocks: ciphertext-only storage, vault password change re-encrypts entries) |
 | Search (Home: notes text, file names, password title/username/website; never the secret) | Implemented, tested live, deployed |
 | Notifications (bell + page; plan request/approve/reject, plan ended, 3-day expiry warning, new device) | DB applied 2026-12-27 and trigger-tested (rolled back); UI tested live, deployed |
-| Apps hub (Home > Apps grid) + Contacts (search, edit, vCard export) | Implemented; browser-tested with mocks. Live test pending |
-| Projects and tasks (progress bar, todo/doing/done, due date) | Implemented; browser-tested with mocks. Live test pending |
-| Reminders (Home banner + message when due while the app is open) | Implemented; browser-tested with mocks. Live test pending |
-| Backup Vault (encrypted snapshots of notes, passwords, contacts, projects, reminders; 8 versions; restore/merge; optional daily auto backup on unlock) | DB applied 2026-12-28 and rollback-tested; UI browser-tested with mocks. Live test pending |
-| Translate (Sinhala/English/Tamil) and Studio (write, rewrite, proofread, shorten, expand, make prompt) | Backend endpoints /translate and /studio (pytest with fakes) + UI browser-tested with mocks. Needs the Render deploy of this push; live test pending |
-| Support (FAQ, tickets, admin replies, notifications) and Status (live checks of website, database, sign-in, backend) | DB applied 2026-12-28 and rollback-tested; UI browser-tested with mocks. Live test pending |
+| Apps hub (Home > Apps grid) + Contacts (search, edit, vCard export) | Implemented, tested live, deployed |
+| Projects and tasks (progress bar, todo/doing/done, due date) | Implemented, tested live, deployed |
+| Reminders (Home banner + message when due while the app is open) | Implemented, tested live, deployed |
+| Backup Vault (encrypted snapshots of notes, passwords, contacts, projects, reminders; 8 versions; restore/merge; optional daily auto backup on unlock) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
+| Translate (Sinhala/English/Tamil) and Studio (write, rewrite, proofread, shorten, expand, make prompt) | Backend endpoints /translate and /studio (pytest with fakes) + UI browser-tested with mocks. Tested live, deployed (Render 0.5.0) |
+| Support (FAQ, tickets, admin replies, notifications) and Status (live checks of website, database, sign-in, backend) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
 | Billing audit log (private.billing_audit, append-only) | Implemented, applied |
 | Control Center (Profile: plan, email status, last sign-in, vault state, devices) | Implemented, tested live, deployed |
 | New-device login alerts (/device/register + devices table) | Device registration deployed and tested live; alert emails stay OFF until RESEND_API_KEY is set on Render (email sending not tested) |
@@ -142,9 +142,8 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 3. Confirm Render instance type is Free.
 
 ## Next steps
-1. Live-test the new apps (see list above); then mark them tested here.
-2. Make sure real bank details are in app_settings payment_instructions (SQL editor).
-3. Optionally: admin notification for new requests, approval email (alert emails are not planned; Resend not needed for now).
-4. Optionally live-test the /summarize 429 limit (lower SUMMARIZE_PER_HOUR temporarily).
-5. PayHere sandbox test later (docs/PAYHERE_SETUP.md) if a gateway is wanted; live needs PAYHERE_SANDBOX=false.
-6. Remaining roadmap: Phase D (Ads, Drive Share, Family) and Phase E.
+1. Make sure real bank details are in app_settings payment_instructions (SQL editor).
+2. Optionally: admin notification for new requests, approval email (alert emails are not planned; Resend not needed for now).
+3. Optionally live-test the /summarize 429 limit (lower SUMMARIZE_PER_HOUR temporarily).
+4. PayHere sandbox test later (docs/PAYHERE_SETUP.md) if a gateway is wanted; live needs PAYHERE_SANDBOX=false.
+5. Remaining roadmap: Phase D (Ads, Drive Share, Family) and Phase E.
