@@ -1,6 +1,12 @@
 // Extra translations for the apps added in Phase B/C. Merged into I18N by app.js at start.
 const I18N_APPS = {
   en: {
+    privacy: "Privacy", terms: "Terms",
+    accData: "Your data", accExportInfo: "Download your notes, passwords, contacts, projects and reminders as one file. The file is NOT encrypted, so keep it safe.",
+    accExport: "Export my data", accExportWarn: "The file will contain your passwords in plain text. Continue?", accNeedUnlock: "Unlock the vault first to export your data.",
+    accDelTitle: "Delete account", accDelInfo: "Permanently deletes your account, cloud backups, files, snapshots, support messages and devices. Data on this device is erased too. This cannot be undone. Any paid plan time left is lost.",
+    accDelPh: "Type DELETE to confirm", accDelBtn: "Delete my account", accDelType: "Type DELETE in capital letters first.",
+    accDelConfirm: "Delete your account and all data permanently?", accDeleted: "Your account was deleted.", accAdmin: "The owner account cannot be deleted here.", accDelFail: "Could not delete the account: ",
     back: "Home", apps: "Apps", copy: "Copy", copied: "Copied.",
     contacts: "Contacts", ctName: "Name", ctPhone: "Phone", ctEmail: "Email", ctOrg: "Company / group (optional)", ctNote: "Note (optional)",
     ctSearch: "Search contacts", ctExport: "Export contacts (.vcf)", ctSave: "Save contact", ctUpdate: "Update contact", ctNone: "No contacts yet.", ctDelConfirm: "Delete this contact?",
@@ -39,6 +45,12 @@ const I18N_APPS = {
     n_ticket_new: "New support ticket from {email}: {subject}", n_ticket_reply: "Support replied to \"{subject}\".",
   },
   si: {
+    privacy: "පෞද්ගලිකත්වය", terms: "කොන්දේසි",
+    accData: "ඔබේ දත්ත", accExportInfo: "ඔබේ සටහන්, මුරපද, සම්බන්ධතා, ව්‍යාපෘති, සිහිකැඳවීම් එක ගොනුවක් ලෙස බාගන්න. ගොනුව සංකේතනය කර නැති නිසා ආරක්ෂිතව තබාගන්න.",
+    accExport: "මගේ දත්ත අපනයනය කරන්න", accExportWarn: "ගොනුවේ ඔබේ මුරපද සරල පෙළින් තිබේ. දිගටම කරන්නද?", accNeedUnlock: "දත්ත අපනයනයට මුලින් vault එක අගුළු හරින්න.",
+    accDelTitle: "ගිණුම මකන්න", accDelInfo: "ඔබේ ගිණුම, cloud backup, ගොනු, snapshots, සහාය පණිවිඩ සහ උපාංග ස්ථිරවම මැකේ. මෙම උපාංගයේ දත්තත් මැකේ. මෙය ආපසු හැරවිය නොහැක. ඉතිරි ගෙවූ plan කාලය අහිමි වේ.",
+    accDelPh: "තහවුරු කිරීමට DELETE ටයිප් කරන්න", accDelBtn: "මගේ ගිණුම මකන්න", accDelType: "මුලින් DELETE ඉංග්‍රීසි ලොකු අකුරෙන් ටයිප් කරන්න.",
+    accDelConfirm: "ඔබේ ගිණුමත් සියලු දත්තත් ස්ථිරවම මකන්නද?", accDeleted: "ඔබේ ගිණුම මකා දැමුවා.", accAdmin: "අයිතිකරුගේ ගිණුම මෙතැනින් මැකිය නොහැක.", accDelFail: "ගිණුම මැකීමට නොහැකි විය: ",
     back: "මුල් පිටුව", apps: "යෙදුම්", copy: "පිටපත් කරන්න", copied: "පිටපත් කළා.",
     contacts: "සම්බන්ධතා", ctName: "නම", ctPhone: "දුරකථනය", ctEmail: "ඊමේල්", ctOrg: "සමාගම / කණ්ඩායම (අවශ්‍ය නම්)", ctNote: "සටහන (අවශ්‍ය නම්)",
     ctSearch: "සම්බන්ධතා සොයන්න", ctExport: "සම්බන්ධතා අපනයනය (.vcf)", ctSave: "සුරකින්න", ctUpdate: "යාවත්කාලීන කරන්න", ctNone: "සම්බන්ධතා තාම නැත.", ctDelConfirm: "මෙම සම්බන්ධතාව මකන්නද?",

@@ -38,6 +38,8 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 | Backup Vault (encrypted snapshots of notes, passwords, contacts, projects, reminders; 8 versions; restore/merge; optional daily auto backup on unlock) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
 | Translate (Sinhala/English/Tamil) and Studio (write, rewrite, proofread, shorten, expand, make prompt) | Backend endpoints /translate and /studio (pytest with fakes) + UI browser-tested with mocks. Tested live, deployed (Render 0.5.0) |
 | Support (FAQ, tickets, admin replies, notifications) and Status (live checks of website, database, sign-in, backend) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
+| Your data (Profile): export everything as plain JSON (warns first) and delete account (type DELETE; removes cloud files, then database rows by cascade; also clears local data and signs out; owner account blocked) | Implemented 2026-12-29; DB function rollback-tested; UI browser-tested with mocks. Live test pending. Use a throw-away account to test deletion |
+| Privacy and Terms pages (frontend/privacy.html, terms.html, English + Sinhala; linked from login page and Profile) | Written 2026-12-29 as DRAFTS: owner must review (refund terms, governing law) before public launch |
 | Billing audit log (private.billing_audit, append-only) | Implemented, applied |
 | Control Center (Profile: plan, email status, last sign-in, vault state, devices) | Implemented, tested live, deployed |
 | New-device login alerts (/device/register + devices table) | Device registration deployed and tested live; alert emails stay OFF until RESEND_API_KEY is set on Render (email sending not tested) |
@@ -127,9 +129,12 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 - Backend 0.5.0: backend/ai.py (prompt builders + Gemini call), endpoints POST /translate and POST /studio (same login check, per-user rate limit
   3x the /summarize limits, plan AI quota as /summarize). Text limit 8000 characters. Languages: en, si, ta.
 - Migration: supabase/migrations/20261228_snapshots_support.sql (already applied).
+- Account deletion: public.delete_my_account() (SECURITY DEFINER, authenticated only, refuses billing admins) deletes the auth user; all user tables cascade.
+  The app first removes the user's files from Storage (bucket vault-files, folder = user id). private.billing_audit keeps payment records.
+  Migration: supabase/migrations/20261229_delete_my_account.sql (already applied). Account export: frontend/js/account.js.
 
 ## Cache busting
-- frontend/index.html loads every own script and the stylesheet with `?v=20261228a`. When you change any JS/CSS file,
+- frontend/index.html loads every own script and the stylesheet with `?v=20261229a`. When you change any JS/CSS file,
   change that version text in ALL those tags (same value everywhere, e.g. 20261230a). Otherwise phones may keep an old cached file
   and show a mix of old and new code.
 

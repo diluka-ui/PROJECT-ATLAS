@@ -11,7 +11,7 @@
       if (th) document.documentElement.setAttribute("data-theme", th);
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261228a">
+  <link rel="stylesheet" href="css/style.css?v=20261229a">
 </head>
 <body>
   <div class="bg-orb orb-1"></div>
@@ -107,6 +107,7 @@
         <button type="button" class="ghost small" data-action="theme"></button>
         <button type="button" class="ghost small" data-action="lang"></button>
       </div>
+    <p class="muted center file-hint"><a href="privacy.html" data-i18n="privacy"></a> · <a href="terms.html" data-i18n="terms"></a></p>
     </main>
   </section>
 
@@ -575,6 +576,17 @@
         </div>
       </div>
 
+      <div class="card stackcol">
+        <p class="label" data-i18n="accData"></p>
+        <p class="muted" data-i18n="accExportInfo"></p>
+        <button id="acc-export" type="button" class="ghost small" data-i18n="accExport"></button>
+        <p class="label cc-sub" data-i18n="accDelTitle"></p>
+        <p class="muted" data-i18n="accDelInfo"></p>
+        <input id="acc-del-input" type="text" autocomplete="off" autocapitalize="characters" data-i18n-ph="accDelPh">
+        <button id="acc-delete" type="button" class="ghost danger" data-i18n="accDelBtn" disabled></button>
+        <p class="muted center file-hint"><a href="privacy.html" data-i18n="privacy"></a> · <a href="terms.html" data-i18n="terms"></a></p>
+      </div>
+
       <div class="card">
         <button id="logout-btn" class="ghost danger" type="button" data-i18n="logout"></button>
       </div>
@@ -611,13 +623,14 @@
   <p id="notice" class="toast"></p>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/vault.js?v=20261228a"></script>
-  <script src="js/passwords.js?v=20261228a"></script>
-  <script src="js/i18n-apps.js?v=20261228a"></script>
-  <script src="js/apps.js?v=20261228a"></script>
-  <script src="js/backup.js?v=20261228a"></script>
-  <script src="js/ai.js?v=20261228a"></script>
-  <script src="js/support.js?v=20261228a"></script>
-  <script src="js/app.js?v=20261228a"></script>
+  <script src="js/vault.js?v=20261229a"></script>
+  <script src="js/passwords.js?v=20261229a"></script>
+  <script src="js/i18n-apps.js?v=20261229a"></script>
+  <script src="js/apps.js?v=20261229a"></script>
+  <script src="js/backup.js?v=20261229a"></script>
+  <script src="js/ai.js?v=20261229a"></script>
+  <script src="js/support.js?v=20261229a"></script>
+  <script src="js/account.js?v=20261229a"></script>
+  <script src="js/app.js?v=20261229a"></script>
 </body>
 </html>

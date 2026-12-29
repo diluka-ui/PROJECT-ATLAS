@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy - PROJECT-ATLAS</title>
+  <link rel="stylesheet" href="css/style.css?v=20261229a">
+  <style>
+    body { display: block; }
+    .legal { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
+    .legal h1 { font-size: 1.4rem; margin: 16px 0 4px; }
+    .legal h2 { font-size: 1.05rem; margin: 20px 0 6px; color: var(--gold-light); }
+    .legal p, .legal li { line-height: 1.55; font-size: 0.95rem; }
+    .legal .note { padding: 10px 12px; border-radius: 10px; background: var(--item-bg); font-size: 0.85rem; }
+    .legal .langs { display: flex; gap: 12px; margin: 8px 0; }
+    .legal a { color: var(--gold-light); }
+  </style>
+</head>
+<body>
+<main class="legal">
+  <p><a href="index.html">&larr; PROJECT-ATLAS</a></p>
+  <div class="langs"><a href="#en">English</a> <a href="#si">සිංහල</a> <a href="terms.html">Terms</a></div>
+  <p class="note">Draft written for the owner of PROJECT-ATLAS. It describes how the app works today. It is not legal advice; have it reviewed before a public launch.</p>
+
+  <section id="en">
+    <h1>Privacy</h1>
+    <p>Last updated: 2026-12-29</p>
+
+    <h2>What we store</h2>
+    <ul>
+      <li>Account: your email address, name, sign-in records and the devices you signed in from (a label such as "Chrome on Android" and last-seen time).</li>
+      <li>Plan and billing: your plan, expiry date, plan requests you send and the payment note you write. Payments are made by bank transfer outside the app; we never see card or bank details in the app.</li>
+      <li>Support messages you send and our replies.</li>
+      <li>Optional cloud copies you create: encrypted backups, encrypted files and backup snapshots.</li>
+    </ul>
+
+    <h2>What stays on your device</h2>
+    <p>Notes, passwords, contacts, projects, reminders and file contents are encrypted in your browser with a key made from your vault password. The vault password never leaves your device, so nobody (including us) can read that data or recover the password. If you forget it, the data cannot be opened.</p>
+
+    <h2>AI features</h2>
+    <p>When you use Summarize, Translate or Studio, the text you submit is sent to our server and then to Google Gemini to produce the result. Do not submit text you do not want processed that way. We count your requests to enforce plan limits; we do not store the text.</p>
+
+    <h2>Services we use</h2>
+    <p>Supabase (database, sign-in, file storage), Render (our server), GitHub Pages (website hosting), Google Gemini (AI features).</p>
+
+    <h2>Keeping and deleting data</h2>
+    <p>You can export your data and delete your account any time in Profile &gt; Your data. Deleting removes your account, cloud backups, files, snapshots, support messages and devices. Payment records that we must keep for accounting may remain without your profile.</p>
+
+    <h2>Contact</h2>
+    <p>atlas.service.worker@gmail.com</p>
+  </section>
+
+  <section id="si">
+    <h1>පෞද්ගලිකත්වය</h1>
+    <p>අවසන් වරට යාවත්කාලීන කළේ: 2026-12-29</p>
+
+    <h2>අපි ගබඩා කරන දේ</h2>
+    <ul>
+      <li>ගිණුම: ඔබේ ඊමේල් ලිපිනය, නම, ඇතුල් වීමේ වාර්තා, සහ ඔබ ඇතුල් වූ උපාංග (උදා: "Chrome on Android" සහ අවසන් වරට දුටු වේලාව).</li>
+      <li>Plan සහ ගෙවීම්: ඔබේ plan එක, කල් ඉකුත්වන දිනය, ඔබ යවන plan ඉල්ලීම් සහ ඔබ ලියන ගෙවීම් සටහන. ගෙවීම් යෙදුමෙන් පිටතදී බැංකු මාරුවෙන් සිදු වේ. කාඩ්පත් හෝ බැංකු විස්තර අපි යෙදුමේදී දකින්නේ නැත.</li>
+      <li>ඔබ යවන සහාය පණිවිඩ සහ අපගේ පිළිතුරු.</li>
+      <li>ඔබ හදන විකල්ප cloud පිටපත්: සංකේතිත backup, සංකේතිත ගොනු සහ backup snapshots.</li>
+    </ul>
+
+    <h2>ඔබේ උපාංගයේ පමණක් පවතින දේ</h2>
+    <p>සටහන්, මුරපද, සම්බන්ධතා, ව්‍යාපෘති, සිහිකැඳවීම් සහ ගොනු අන්තර්ගතය ඔබේ vault මුරපදයෙන් සාදන යතුරකින් ඔබේ browser එකේදී සංකේතනය වේ. Vault මුරපදය ඔබේ උපාංගයෙන් පිටතට නොයන නිසා අපටත් ඒ දත්ත කියවීමට හෝ මුරපදය ප්‍රතිසාධනයට නොහැක. එය අමතක වුවහොත් දත්ත විවෘත කළ නොහැක.</p>
+
+    <h2>AI විශේෂාංග</h2>
+    <p>Summarize, Translate හෝ Studio භාවිතා කරන විට ඔබ ඇතුළත් කරන පෙළ අපගේ සේවාදායකයට, ඉන්පසු ප්‍රතිඵලය සෑදීමට Google Gemini වෙත යවයි. එලෙස සැකසීමට අකමැති පෙළ ඇතුළත් නොකරන්න. Plan සීමා ක්‍රියාත්මක කිරීමට ඉල්ලීම් ගණන් කරන නමුත් පෙළ ගබඩා නොකරයි.</p>
+
+    <h2>අපි භාවිතා කරන සේවා</h2>
+    <p>Supabase (දත්ත ගබඩාව, ඇතුල් වීම, ගොනු ගබඩාව), Render (අපගේ සේවාදායකය), GitHub Pages (වෙබ් අඩවි සත්කාරය), Google Gemini (AI විශේෂාංග).</p>
+
+    <h2>දත්ත තබාගැනීම සහ මකා දැමීම</h2>
+    <p>ඕනෑම වේලාවක Profile &gt; Your data හි ඔබේ දත්ත අපනයනය කිරීමට සහ ගිණුම මකා දැමීමට හැක. මකා දැමූ විට ඔබේ ගිණුම, cloud backup, ගොනු, snapshots, සහාය පණිවිඩ සහ උපාංග ඉවත් වේ. ගිණුම්කරණ අවශ්‍යතා සඳහා තබාගත යුතු ගෙවීම් වාර්තා ඔබේ profile එක නැතිව පැවතිය හැක.</p>
+
+    <h2>සම්බන්ධ වන්න</h2>
+    <p>atlas.service.worker@gmail.com</p>
+  </section>
+</main>
+</body>
+</html>

@@ -2819,6 +2819,7 @@ initApps();
 initBackup();
 initAi();
 initSupport();
+initAccount();
 
 sb.auth.onAuthStateChange((_event, session) => {
   if (recoveryActive || passwordChangeBusy) return;

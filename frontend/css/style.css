@@ -689,3 +689,5 @@ a.item-text { display: block; color: var(--gold-light); text-decoration: none; w
 .lang-row select { padding: 12px 6px; font-size: 0.9rem; text-overflow: ellipsis; }
 .lang-row .swap { margin: 0; }
 .ghost.small.swap { flex: none; width: 44px; height: 44px; padding: 0; }
+
+.file-hint a { color: var(--gold-light); }
