@@ -38,7 +38,7 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 | Backup Vault (encrypted snapshots of notes, passwords, contacts, projects, reminders; 8 versions; restore/merge; optional daily auto backup on unlock) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
 | Translate (Sinhala/English/Tamil) and Studio (write, rewrite, proofread, shorten, expand, make prompt) | Backend endpoints /translate and /studio (pytest with fakes) + UI browser-tested with mocks. Tested live, deployed (Render 0.5.0) |
 | Support (FAQ, tickets, admin replies, notifications) and Status (live checks of website, database, sign-in, backend) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
-| Your data (Profile): export everything as plain JSON (warns first) and delete account (type DELETE; removes cloud files, then database rows by cascade; also clears local data and signs out; owner account blocked) | Implemented 2026-12-29; DB function rollback-tested; UI browser-tested with mocks. Live test pending. Use a throw-away account to test deletion |
+| Your data (Profile): export everything as plain JSON (warns first) and delete account (type DELETE; removes cloud files, then database rows by cascade; also clears local data and signs out; owner account blocked) | Implemented, tested live, deployed (2026-12-29) |
 | Privacy and Terms pages (frontend/privacy.html, terms.html, English + Sinhala; linked from login page and Profile) | Written 2026-12-29 as DRAFTS: owner must review (refund terms, governing law) before public launch |
 | Billing audit log (private.billing_audit, append-only) | Implemented, applied |
 | Control Center (Profile: plan, email status, last sign-in, vault state, devices) | Implemented, tested live, deployed |
