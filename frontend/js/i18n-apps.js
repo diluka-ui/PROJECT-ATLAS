@@ -1,6 +1,13 @@
 // Extra translations for the apps added in Phase B/C. Merged into I18N by app.js at start.
 const I18N_APPS = {
   en: {
+    share: "Share files", shInfo: "Create an end-to-end encrypted link to a file (max 4 MB). The file is encrypted in your browser; the decryption key is only inside the link after the # sign, so the server cannot read it. Anyone with the full link can download until it expires.",
+    shLabel: "Label (optional)", shExp1: "Expires in 1 hour", shExp24: "Expires in 1 day", shExp168: "Expires in 7 days", shExp720: "Expires in 30 days",
+    shMax0: "Unlimited downloads", shMax1: "1 download", shMax5: "5 downloads", shMax10: "10 downloads",
+    shCreate: "Create link", shCopy: "Copy link", shCopied: "Link copied.", shCreated: "Link created.", shPick: "Choose a file first.",
+    shTooBig: "File is larger than 4 MB.", shLimit: "You already have 10 active links. Revoke one first.", shFail: "Could not create link: ",
+    shNone: "No shared files yet.", shUntil: "until {d}", shEnded: "ended", shDl: "{n}/{m} downloads", shRevoke: "Revoke", shRevokeConfirm: "Revoke this link? It will stop working immediately.",
+    shWarn: "Keep the full link private: whoever has it can download the file. If you lose the link you can copy it again from the list below (while the vault is unlocked).",
     privacy: "Privacy", terms: "Terms",
     accData: "Your data", accExportInfo: "Download your notes, passwords, contacts, projects and reminders as one file. The file is NOT encrypted, so keep it safe.",
     accExport: "Export my data", accExportWarn: "The file will contain your passwords in plain text. Continue?", accNeedUnlock: "Unlock the vault first to export your data.",
@@ -45,6 +52,13 @@ const I18N_APPS = {
     n_ticket_new: "New support ticket from {email}: {subject}", n_ticket_reply: "Support replied to \"{subject}\".",
   },
   si: {
+    share: "ගොනු බෙදාගන්න", shInfo: "ගොනුවකට (උපරිම 4 MB) end-to-end encrypted link එකක් සාදන්න. ගොනුව ඔබේ browser එකේදීම encrypt වේ; විකේතන යතුර ඇත්තේ link එකේ # ලකුණට පසු කොටසේ පමණයි, එබැවින් server එකට එය කියවිය නොහැක. සම්පූර්ණ link එක ඇති ඕනෑම කෙනෙකුට කල් ඉකුත් වන තුරු download කළ හැක.",
+    shLabel: "ලේබලය (අත්‍යවශ්‍ය නොවේ)", shExp1: "පැය 1කින් කල් ඉකුත්", shExp24: "දින 1කින් කල් ඉකුත්", shExp168: "දින 7කින් කල් ඉකුත්", shExp720: "දින 30කින් කල් ඉකුත්",
+    shMax0: "අසීමිත downloads", shMax1: "download 1යි", shMax5: "downloads 5යි", shMax10: "downloads 10යි",
+    shCreate: "Link සාදන්න", shCopy: "Link පිටපත් කරන්න", shCopied: "Link පිටපත් විය.", shCreated: "Link සාදා ඇත.", shPick: "මුලින් ගොනුවක් තෝරන්න.",
+    shTooBig: "ගොනුව 4 MB ට වැඩියි.", shLimit: "ඔබට දැනටමත් සක්‍රීය links 10ක් ඇත. එකක් අවලංගු කරන්න.", shFail: "Link සෑදීම අසාර්ථකයි: ",
+    shNone: "බෙදාගත් ගොනු නැත.", shUntil: "{d} දක්වා", shEnded: "අවසන්", shDl: "downloads {n}/{m}", shRevoke: "අවලංගු කරන්න", shRevokeConfirm: "මෙම link එක අවලංගු කරන්නද? එය වහාම ක්‍රියා නොකරයි.",
+    shWarn: "සම්පූර්ණ link එක රහසිගතව තබන්න: එය ඇති ඕනෑම කෙනෙකුට ගොනුව download කළ හැක. link එක නැති වුණොත් vault එක unlock කර ඇති විට පහත ලැයිස්තුවෙන් නැවත පිටපත් කළ හැක.",
     privacy: "පෞද්ගලිකත්වය", terms: "කොන්දේසි",
     accData: "ඔබේ දත්ත", accExportInfo: "ඔබේ සටහන්, මුරපද, සම්බන්ධතා, ව්‍යාපෘති, සිහිකැඳවීම් එක ගොනුවක් ලෙස බාගන්න. ගොනුව සංකේතනය කර නැති නිසා ආරක්ෂිතව තබාගන්න.",
     accExport: "මගේ දත්ත අපනයනය කරන්න", accExportWarn: "ගොනුවේ ඔබේ මුරපද සරල පෙළින් තිබේ. දිගටම කරන්නද?", accNeedUnlock: "දත්ත අපනයනයට මුලින් vault එක අගුළු හරින්න.",

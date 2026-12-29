@@ -2817,6 +2817,7 @@ Object.assign(I18N.en, I18N_APPS.en);
 Object.assign(I18N.si, I18N_APPS.si);
 initApps();
 initBackup();
+initShare();
 initAi();
 initSupport();
 initAccount();

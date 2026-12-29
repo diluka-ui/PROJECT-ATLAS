@@ -11,7 +11,7 @@
       if (th) document.documentElement.setAttribute("data-theme", th);
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261229a">
+  <link rel="stylesheet" href="css/style.css?v=20261229b">
 </head>
 <body>
   <div class="bg-orb orb-1"></div>
@@ -161,6 +161,7 @@
           <button type="button" class="app-tile" data-go="projects" data-i18n="projects"></button>
           <button type="button" class="app-tile" data-go="reminders" data-i18n="reminders"></button>
           <button type="button" class="app-tile" data-go="backup" data-i18n="backupVault"></button>
+          <button type="button" class="app-tile" data-go="share" data-i18n="share"></button>
           <button type="button" class="app-tile" data-go="translate" data-i18n="translate"></button>
           <button type="button" class="app-tile" data-go="studio" data-i18n="studio"></button>
           <button type="button" class="app-tile" data-go="support" data-i18n="support"></button>
@@ -385,6 +386,39 @@
         <input id="bk-pass" type="password" autocomplete="off" data-i18n-ph="bkPass">
         <ul id="bk-list" class="notes"></ul>
         <p class="muted center file-hint" data-i18n="bkFilesNote"></p>
+      </div>
+    </div>
+
+    <!-- SHARE -->
+    <div id="page-share" class="page hidden">
+      <button class="ghost small back" type="button" data-go="home"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-i18n="back"></span></button>
+      <div class="card" data-gate-locked>
+        <p class="muted center" data-i18n="unlockFirst"></p>
+        <button class="btn" type="button" data-go="notes" data-i18n="goNotes"></button>
+      </div>
+      <div class="card hidden stackcol" data-gate-open>
+        <p class="muted" data-i18n="shInfo"></p>
+        <input id="sh-file" type="file">
+        <input id="sh-label" type="text" maxlength="80" data-i18n-ph="shLabel">
+        <select id="sh-exp">
+          <option value="1" data-i18n="shExp1"></option>
+          <option value="24" selected data-i18n="shExp24"></option>
+          <option value="168" data-i18n="shExp168"></option>
+          <option value="720" data-i18n="shExp720"></option>
+        </select>
+        <select id="sh-max">
+          <option value="0" data-i18n="shMax0"></option>
+          <option value="1" data-i18n="shMax1"></option>
+          <option value="5" data-i18n="shMax5"></option>
+          <option value="10" data-i18n="shMax10"></option>
+        </select>
+        <button id="sh-create" type="button" class="btn" data-i18n="shCreate"></button>
+        <div id="sh-result" class="stackcol hidden">
+          <input id="sh-url" type="text" readonly>
+          <button id="sh-copy" type="button" class="ghost small" data-i18n="shCopy"></button>
+          <p class="muted file-hint" data-i18n="shWarn"></p>
+        </div>
+        <ul id="sh-list" class="notes"></ul>
       </div>
     </div>
 
@@ -623,14 +657,15 @@
   <p id="notice" class="toast"></p>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/vault.js?v=20261229a"></script>
-  <script src="js/passwords.js?v=20261229a"></script>
-  <script src="js/i18n-apps.js?v=20261229a"></script>
-  <script src="js/apps.js?v=20261229a"></script>
-  <script src="js/backup.js?v=20261229a"></script>
-  <script src="js/ai.js?v=20261229a"></script>
-  <script src="js/support.js?v=20261229a"></script>
-  <script src="js/account.js?v=20261229a"></script>
-  <script src="js/app.js?v=20261229a"></script>
+  <script src="js/vault.js?v=20261229b"></script>
+  <script src="js/passwords.js?v=20261229b"></script>
+  <script src="js/i18n-apps.js?v=20261229b"></script>
+  <script src="js/apps.js?v=20261229b"></script>
+  <script src="js/backup.js?v=20261229b"></script>
+  <script src="js/share.js?v=20261229b"></script>
+  <script src="js/ai.js?v=20261229b"></script>
+  <script src="js/support.js?v=20261229b"></script>
+  <script src="js/account.js?v=20261229b"></script>
+  <script src="js/app.js?v=20261229b"></script>
 </body>
 </html>

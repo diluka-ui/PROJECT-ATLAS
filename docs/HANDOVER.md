@@ -35,6 +35,7 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 | Apps hub (Home > Apps grid) + Contacts (search, edit, vCard export) | Implemented, tested live, deployed |
 | Projects and tasks (progress bar, todo/doing/done, due date) | Implemented, tested live, deployed |
 | Reminders (Home banner + message when due while the app is open) | Implemented, tested live, deployed |
+| Drive Share (E2E encrypted one-link file sharing, max 4 MB, expiry 1 h-30 d, download limit, revoke) | DB applied 2026-12-29 and rollback-tested; browser-tested (15 checks); awaiting live test |
 | Backup Vault (encrypted snapshots of notes, passwords, contacts, projects, reminders; 8 versions; restore/merge; optional daily auto backup on unlock) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
 | Translate (Sinhala/English/Tamil) and Studio (write, rewrite, proofread, shorten, expand, make prompt) | Backend endpoints /translate and /studio (pytest with fakes) + UI browser-tested with mocks. Tested live, deployed (Render 0.5.0) |
 | Support (FAQ, tickets, admin replies, notifications) and Status (live checks of website, database, sign-in, backend) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
@@ -133,8 +134,10 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
   The app first removes the user's files from Storage (bucket vault-files, folder = user id). private.billing_audit keeps payment records.
   Migration: supabase/migrations/20261229_delete_my_account.sql (already applied). Account export: frontend/js/account.js.
 
+- Drive Share: table public.shares (id client-generated 22 chars; RLS own; owner column grant excludes iv/ciphertext on select; insert only id/label/size/iv/ciphertext/expires_at/max_downloads; ciphertext <=5,600,000 bytes; expiry <=30 days; trigger SHARE_LIMIT = 10 active links). Public RPC `share_fetch(p_id)` (SECURITY DEFINER, anon+authenticated) atomically counts a download and returns iv+ciphertext, else raises SHARE_UNAVAILABLE. pg_cron `purge-shares` hourly. Encryption is client side (share.js): AES-GCM, random key only in link `#id.key`; plaintext = 4-byte header length + JSON {name,type} + bytes. Recipient page `frontend/share.html` + `js/share-page.js` (no supabase-js; fetch happens on button click so link previews do not consume downloads). Owner's links are also kept in the vault (records kind `sharelink`). Migration: supabase/migrations/20261229_shares.sql. The one expected advisor warning is share_fetch executable by anon.
+
 ## Cache busting
-- frontend/index.html loads every own script and the stylesheet with `?v=20261229a`. When you change any JS/CSS file,
+- frontend/index.html loads every own script and the stylesheet with `?v=20261229b`. When you change any JS/CSS file,
   change that version text in ALL those tags (same value everywhere, e.g. 20261230a). Otherwise phones may keep an old cached file
   and show a mix of old and new code.
 

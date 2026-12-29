@@ -291,6 +291,7 @@ function clearAppsUI() {
   $("ct-search").value = "";
   applyGates();
   if (typeof clearBackupUI === "function") clearBackupUI();
+  if (typeof clearShareUI === "function") clearShareUI();
 }
 
 function rerenderApps() {
