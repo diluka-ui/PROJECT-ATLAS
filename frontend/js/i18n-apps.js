@@ -1,6 +1,7 @@
 // Extra translations for the apps added in Phase B/C. Merged into I18N by app.js at start.
 const I18N_APPS = {
   en: {
+    adLabel: "Advertisement", adConsent: "Free plan shows ads. Allow personalised ads, or only non-personalised ones?", adAllow: "Personalised", adLimited: "Non-personalised only",
     share: "Share files", shInfo: "Create an end-to-end encrypted link to a file (max 4 MB). The file is encrypted in your browser; the decryption key is only inside the link after the # sign, so the server cannot read it. Anyone with the full link can download until it expires.",
     shLabel: "Label (optional)", shExp1: "Expires in 1 hour", shExp24: "Expires in 1 day", shExp168: "Expires in 7 days", shExp720: "Expires in 30 days",
     shMax0: "Unlimited downloads", shMax1: "1 download", shMax5: "5 downloads", shMax10: "10 downloads",
@@ -52,6 +53,7 @@ const I18N_APPS = {
     n_ticket_new: "New support ticket from {email}: {subject}", n_ticket_reply: "Support replied to \"{subject}\".",
   },
   si: {
+    adLabel: "දැන්වීම", adConsent: "Free plan එකේ දැන්වීම් පෙන්වයි. පෞද්ගලීකරණය කළ දැන්වීම්වලට ඉඩ දෙනවාද, නැතිනම් පෞද්ගලීකරණය නොකළ ඒවා පමණක්ද?", adAllow: "පෞද්ගලීකරණය", adLimited: "පෞද්ගලීකරණය නැති",
     share: "ගොනු බෙදාගන්න", shInfo: "ගොනුවකට (උපරිම 4 MB) end-to-end encrypted link එකක් සාදන්න. ගොනුව ඔබේ browser එකේදීම encrypt වේ; විකේතන යතුර ඇත්තේ link එකේ # ලකුණට පසු කොටසේ පමණයි, එබැවින් server එකට එය කියවිය නොහැක. සම්පූර්ණ link එක ඇති ඕනෑම කෙනෙකුට කල් ඉකුත් වන තුරු download කළ හැක.",
     shLabel: "ලේබලය (අත්‍යවශ්‍ය නොවේ)", shExp1: "පැය 1කින් කල් ඉකුත්", shExp24: "දින 1කින් කල් ඉකුත්", shExp168: "දින 7කින් කල් ඉකුත්", shExp720: "දින 30කින් කල් ඉකුත්",
     shMax0: "අසීමිත downloads", shMax1: "download 1යි", shMax5: "downloads 5යි", shMax10: "downloads 10යි",

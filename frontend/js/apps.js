@@ -292,6 +292,7 @@ function clearAppsUI() {
   applyGates();
   if (typeof clearBackupUI === "function") clearBackupUI();
   if (typeof clearShareUI === "function") clearShareUI();
+  if (typeof clearAdsState === "function") clearAdsState();
 }
 
 function rerenderApps() {

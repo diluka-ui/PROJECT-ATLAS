@@ -986,6 +986,7 @@ function showPage(name) {
   if (name === "profile" && currentUser) loadControlCenter();
   if (name === "notifications" && currentUser) { renderNotifications(); loadNotifications(); }
   if (pageHooks[name] && currentUser) pageHooks[name]();
+  if (typeof adsOnPage === "function") adsOnPage(name);
 }
 
 document.querySelectorAll("[data-go]").forEach((b) => {

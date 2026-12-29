@@ -37,6 +37,7 @@ Password reset by email code: Implemented + Tested + Deployed.
 | ATLAS Password Manager (encrypted vault, generator, strength checker) | Implemented, Tested, Deployed (device-only, no cloud backup yet) |
 | ATLAS Search (notes, file names, passwords; on-device) | Implemented, Tested, Deployed (AI-powered search still Planned) |
 | ATLAS Notifications (security, subscription) | Implemented, Tested, Deployed in-app (bell); AI notices and push still Planned |
+| ATLAS Ads (AdSense slots for Free plan, consent, off by default) | Implemented, switched OFF until AdSense approval |
 | ATLAS Drive Share (E2E encrypted link sharing, expiry, download limit, revoke) | Implemented, Tested, Deployed |
 | ATLAS Backup Vault (version history, restore, daily auto backup on unlock) | Implemented, Tested, Deployed |
 | ATLAS Contacts | Implemented, Tested, Deployed |
