@@ -35,7 +35,7 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 | Apps hub (Home > Apps grid) + Contacts (search, edit, vCard export) | Implemented, tested live, deployed |
 | Projects and tasks (progress bar, todo/doing/done, due date) | Implemented, tested live, deployed |
 | Reminders (Home banner + message when due while the app is open) | Implemented, tested live, deployed |
-| Drive Share (E2E encrypted one-link file sharing, max 4 MB, expiry 1 h-30 d, download limit, revoke) | DB applied 2026-12-29 and rollback-tested; browser-tested (15 checks); awaiting live test |
+| Drive Share (E2E encrypted one-link file sharing, max 4 MB, expiry 1 h-30 d, download limit, revoke) | Deployed, tested live 2026-12-29 |
 | Backup Vault (encrypted snapshots of notes, passwords, contacts, projects, reminders; 8 versions; restore/merge; optional daily auto backup on unlock) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
 | Translate (Sinhala/English/Tamil) and Studio (write, rewrite, proofread, shorten, expand, make prompt) | Backend endpoints /translate and /studio (pytest with fakes) + UI browser-tested with mocks. Tested live, deployed (Render 0.5.0) |
 | Support (FAQ, tickets, admin replies, notifications) and Status (live checks of website, database, sign-in, backend) | DB applied 2026-12-28 and rollback-tested; tested live, deployed |
