@@ -75,7 +75,7 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
   2. The owner (Supabase user listed in private.billing_admins; seeded with atlas.service.worker@gmail.com) sees
      "Admin: pending requests" in the same page and presses Approve or Reject (asks to confirm).
   3. Approve (admin_decide_plan_request -> approve_plan_request) sets user_plans.plan_id and expires_at = now + plans.billing_period_months.
-     Same plan renewed before expiry adds time on top of the remaining time. A different plan starts from today (no proration).
+     Same plan renewed before expiry adds time on top of the remaining time. A HIGHER plan (plans.sort_order) while a paid manual plan is still running starts from today and adds credit: remaining days x old price per day / new price per day extra days (max 366), e.g. Plus with 15 days left -> Business = +22 days (migration 20261230_plan_changes.sql, tested). A request for a LOWER plan while a paid plan runs is refused (PLAN_DOWNGRADE_LATER; shown as "available after ... ends" in the UI). cancel_my_plan() lets a user end a manual paid plan now (back to Free, no automatic refund, audit row action=cancel, plan_ended notification); refused for active PayHere subscriptions (PAYHERE_ACTIVE).
      Blocked while the user has an active PayHere subscription.
   4. expire_plans() runs daily by pg_cron (job expire-plans, 00:05 Colombo) and returns expired users to Free.
      ai_quota and storage_has_room already treat an expired plan as Free (private.live_plan).
@@ -88,7 +88,7 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 - PayHere billing rules: a Free user can buy one plan; recurrence = plans.billing_period_months, amount = plans.price_lkr
   (change prices with SQL, no code change). The plan is set ONLY by the PayHere server notification after the
   md5sig, order, amount and currency checks. RECURRING_STOPPED/COMPLETE keeps the paid time until expiry; a chargeback removes that period.
-- Not built yet: self-service cancel, switching between paid plans, invoices. A merchant can cancel in the PayHere dashboard.
+- Not built yet: invoices, cancelling a PayHere subscription from inside the app (self-service cancel exists for MANUAL plans only). A merchant can cancel in the PayHere dashboard.
 - Database: database/orders.sql (applied). The orders table has RLS with no policies: only the backend can use it.
 - Setup steps: docs/PAYHERE_SETUP.md.
 - Database: database/plans_and_devices.sql (already applied). Plans are changed only from SQL/backend:
@@ -145,8 +145,8 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 - Document translate: backend `POST /translate-document` (v0.7.0): either a base64 PDF (<=3 MB, `%PDF-` magic checked, sent to Gemini as inline data) or plain text (<=20,000 chars; .docx/.txt text is extracted in the browser by `Docx.extractText`, which reads the ZIP itself and inflates with DecompressionStream). Own rate limiter (half the summarize limits), one AI request per document. Scanned PDFs depend on Gemini's own OCR.
 
 ## Cache busting
-- frontend/index.html loads every own script and the stylesheet with `?v=20261230e`. When you change any JS/CSS file,
-  change that version text in ALL those tags (same value everywhere, e.g. 20261230e). Otherwise phones may keep an old cached file
+- frontend/index.html loads every own script and the stylesheet with `?v=20261230f`. When you change any JS/CSS file,
+  change that version text in ALL those tags (same value everywhere, e.g. 20261230f). Otherwise phones may keep an old cached file
   and show a mix of old and new code.
 
 ## Known limitations

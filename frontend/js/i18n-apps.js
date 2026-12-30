@@ -1,6 +1,10 @@
 // Extra translations for the apps added in Phase B/C. Merged into I18N by app.js at start.
 const I18N_APPS = {
   en: {
+    planLater: "Available after your current plan ends ({d}).", planCredit: "Your remaining {n} days are converted: about +{d} extra days if this upgrade is approved.",
+    reqDowngrade: "You can switch to a lower plan after your current plan ends.", cancelPlanLabel: "Plan", cancelPlan: "Cancel my plan",
+    cancelConfirm: "Cancel your plan now? You go back to Free immediately and the remaining days are not refunded automatically. Contact support if you need a refund.",
+    cancelDone: "Your plan was cancelled. You are on Free.",
     trDocTitle: "Translate a document", trDocInfo: "Choose a PDF (up to 3 MB), a Word (.docx) file or a text (.txt) file. It is translated into the language selected above as Translate to. Text files are limited to about 20,000 characters.",
     trDocGo: "Translate document", trDocPick: "Choose a file first.", trDocBig: "The PDF is larger than 3 MB.", trDocBad: "Could not read that file. Use a PDF, .docx or .txt file.",
     trDocEmpty: "The file has no text.", trDocLong: "The text is too long (max about 20,000 characters). Split the file and try again.",
@@ -63,6 +67,10 @@ const I18N_APPS = {
     n_ticket_new: "New support ticket from {email}: {subject}", n_ticket_reply: "Support replied to \"{subject}\".",
   },
   si: {
+    planLater: "ඔබේ දැනට පවතින සැලසුම අවසන් වූ පසු ({d}) ලබා ගත හැක.", planCredit: "ඔබට ඉතිරි දින {n} පරිවර්තනය වේ: මෙම උසස් කිරීම අනුමත වුවහොත් අමතර දින +{d} ක් පමණ ලැබේ.",
+    reqDowngrade: "පහළ සැලසුමකට මාරු විය හැක්කේ දැනට පවතින සැලසුම අවසන් වූ පසුවයි.", cancelPlanLabel: "සැලසුම", cancelPlan: "මගේ සැලසුම අවලංගු කරන්න",
+    cancelConfirm: "ඔබේ සැලසුම දැන්ම අවලංගු කරන්නද? ඔබ වහාම Free වෙත පැමිණේ; ඉතිරි දින ස්වයංක්‍රීයව ආපසු ගෙවන්නේ නැත. ආපසු ගෙවීමක් අවශ්‍ය නම් support අමතන්න.",
+    cancelDone: "ඔබේ සැලසුම අවලංගු කරන ලදී. ඔබ Free වෙත පැමිණියා.",
     trDocTitle: "ලේඛනයක් පරිවර්තනය කරන්න", trDocInfo: "PDF (3 MB දක්වා), Word (.docx) හෝ text (.txt) ගොනුවක් තෝරන්න. එය ඉහත \"ඉලක්ක භාෂාවට\" පරිවර්තනය කරයි. Text ගොනු අක්ෂර 20,000ක් පමණට සීමා වේ.",
     trDocGo: "ලේඛනය පරිවර්තනය කරන්න", trDocPick: "මුලින් ගොනුවක් තෝරන්න.", trDocBig: "PDF එක 3 MB ට වැඩියි.", trDocBad: "ඒ ගොනුව කියවීමට නොහැකි විය. PDF, .docx හෝ .txt ගොනුවක් භාවිතා කරන්න.",
     trDocEmpty: "ගොනුවේ පෙළක් නැත.", trDocLong: "පෙළ ඉතා දිගයි (උපරිම අක්ෂර 20,000ක් පමණ). ගොනුව බෙදා නැවත උත්සාහ කරන්න.",

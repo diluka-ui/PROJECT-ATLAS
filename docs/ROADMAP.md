@@ -35,6 +35,8 @@ Password reset by email code: Implemented + Tested + Deployed.
 | Item | Status |
 |---|---|
 | ATLAS Password Manager (encrypted vault, generator, strength checker, authenticator 2FA codes) | Implemented, Tested, Deployed (cloud copy via Backup Vault); authenticator codes Tested |
+| Plan changes: cancel plan, upgrade credit (proration), lower plan only after the current ends | DB applied 2026-12-30 and rollback-tested; UI browser-tested; awaiting live test |
+| Legal drafts review checklist (docs/LEGAL-REVIEW.md) | Written; owner decisions needed (refund, governing law, age, business name) |
 | ATLAS install to phone (PWA: home-screen app) | Built. On the owner's Vivo Y93, Chrome "Install app" (WebAPK) closes immediately, even for a bare test PWA, so it is a phone/Chrome issue. "Add to Home screen" works and is the recommended way there. Offline mode OFF |
 | ATLAS Search (notes, file names, passwords; on-device) | Implemented, Tested, Deployed (AI-powered search still Planned) |
 | ATLAS Notifications (security, subscription) | Implemented, Tested, Deployed in-app (bell); AI notices and push still Planned |

@@ -1211,6 +1211,7 @@ async function loadControlCenter() {
     const live = !exp || new Date(exp).getTime() + grace > Date.now();
     const planId = (!up.error && up.data && live && up.data.plan_id) || "free";
     ccData.expires = live ? exp : null;
+    ccData.source = (up.data && live && up.data.source) || null;
 
     const [mine, adm, pay] = await Promise.all([
       sb.from("plan_requests").select("id,plan_id,status,created_at").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(5),
@@ -1233,7 +1234,7 @@ async function loadControlCenter() {
 
     const all = await sb
       .from("plans")
-      .select("id,name,price_lkr,billing_period_months,storage_limit_bytes,ai_request_limit,ai_unlimited,security_tier")
+      .select("id,name,sort_order,price_lkr,billing_period_months,storage_limit_bytes,ai_request_limit,ai_unlimited,security_tier")
       .order("sort_order");
 
     ccData.planId = up.error ? null : planId;
@@ -1355,7 +1356,19 @@ function renderPlanCatalog() {
       ccRow(t("planSecurity"), plan.security_tier === "e2ee" ? t("planE2ee") : "E2A")
     );
 
-    if (plan.price_lkr > 0 && !(ccData.requests || []).some((r) => r.status === "pending")) {
+    const curPlan = ccData.plans.find((p) => p.id === ccData.planId);
+    const paidLive = !!curPlan && curPlan.price_lkr > 0 && !!ccData.expires;
+    const lower = paidLive && plan.sort_order < curPlan.sort_order;
+    if (lower) {
+      add("p", "muted file-hint", t("planLater", { d: fmtDate(ccData.expires) }));
+    } else if (paidLive && ccData.source !== "payhere" && plan.sort_order > curPlan.sort_order && plan.price_lkr > 0) {
+      // Same formula as approve_plan_request in the database (preview only; the database decides).
+      const rem = Math.max(0, (new Date(ccData.expires).getTime() - Date.now()) / 86400000);
+      const bonus = Math.min(366, Math.floor(rem * (curPlan.price_lkr / curPlan.billing_period_months) / (plan.price_lkr / plan.billing_period_months)));
+      if (bonus > 0) add("p", "muted file-hint", t("planCredit", { n: Math.ceil(rem), d: bonus }));
+    }
+
+    if (plan.price_lkr > 0 && !lower && !(ccData.requests || []).some((r) => r.status === "pending")) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn";
@@ -1485,7 +1498,7 @@ $("request-form").addEventListener("submit", async (e) => {
     user_id: currentUser.id, plan_id: requestPlan.id, note: $("request-note").value.trim() || null,
   });
   $("request-send").disabled = false;
-  if (error) return notice(error.code === "23505" ? t("reqDup") : error.message);
+  if (error) return notice(error.code === "23505" ? t("reqDup") : /PLAN_DOWNGRADE_LATER/.test(error.message) ? t("reqDowngrade") : error.message);
   closeRequest();
   notice(t("reqDone"));
   await loadControlCenter();
@@ -1514,6 +1527,16 @@ function renderRequests() {
   if (!currentUser) return closeRequest();
 
   if (ccData.expires) mine.append(ccRow(t("reqUntil"), fmtDate(ccData.expires)));
+  if (ccData.planId && ccData.planId !== "free" && ccData.source !== "payhere") {
+    const li = ccRow(t("cancelPlanLabel"), "");
+    li.append(reqButton(t("cancelPlan"), async () => {
+      if (!confirm(t("cancelConfirm"))) return null;
+      const res = await sb.rpc("cancel_my_plan");
+      if (!res.error) notice(t("cancelDone"));
+      return res;
+    }));
+    mine.append(li);
+  }
 
   (ccData.requests || []).forEach((r) => {
     const plan = ccData.plans.find((p) => p.id === r.plan_id);
