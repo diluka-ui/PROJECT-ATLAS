@@ -2417,7 +2417,7 @@ function setPwFormMode() {
 
 function resetPwForm() {
   editingPwId = null;
-  ["pw-title", "pw-user", "pw-pass", "pw-url", "pw-note"].forEach((id) => { $(id).value = ""; });
+  ["pw-title", "pw-user", "pw-pass", "pw-totp", "pw-url", "pw-note"].forEach((id) => { $(id).value = ""; });
   $("pw-pass").type = "password";
   $("pw-toggle").textContent = t("pwShow");
   setPwFormMode();
@@ -2429,10 +2429,38 @@ async function renderPasswords() {
   drawPasswords();
 }
 
+// Live authenticator codes: one timer for all visible entries; stops when there are none or the vault is cleared.
+let totpItems = [];
+let totpTimer = null;
+
+async function tickTotp() {
+  if ($("page-passwords").classList.contains("hidden")) return;
+  const now = Date.now();
+  for (const it of totpItems) {
+    const counter = Math.floor(now / 1000 / it.cfg.period);
+    if (counter !== it.counter) {
+      it.counter = counter;
+      try { it.value = await Totp.code(it.cfg, now); } catch (e) { it.value = ""; }
+      const v = it.value;
+      it.codeEl.textContent = v.length === 6 ? v.slice(0, 3) + " " + v.slice(3) : v;
+    }
+    it.left.textContent = Totp.secondsLeft(it.cfg, now) + "s";
+  }
+}
+
+function startTotp() {
+  clearInterval(totpTimer);
+  totpTimer = null;
+  if (!totpItems.length) return;
+  tickTotp();
+  totpTimer = setInterval(tickTotp, 1000);
+}
+
 function drawPasswords() {
   const q = $("pw-search").value.trim().toLowerCase();
   const list = $("pw-list");
   list.innerHTML = "";
+  totpItems = [];
 
   const shown = pwCache.filter((p) =>
     !q || (p.title + " " + p.user + " " + p.url).toLowerCase().includes(q)
@@ -2468,6 +2496,20 @@ function drawPasswords() {
     secret.textContent = "••••••••";
     main.appendChild(secret);
 
+    if (p.totp) {
+      let cfg = null;
+      try { cfg = Totp.parse(p.totp); } catch (e) {}
+      const row = document.createElement("div");
+      row.className = "item-text totp-row";
+      const codeEl = document.createElement("span");
+      codeEl.className = "totp-code";
+      codeEl.textContent = cfg ? "••• •••" : t("pwTotpBad");
+      const left = document.createElement("span");
+      left.className = "totp-left";
+      row.append(codeEl, left);
+      main.appendChild(row);
+      if (cfg) totpItems.push({ cfg, codeEl, left, counter: -1, value: "" });
+    }
     if (p.url) {
       const w = document.createElement("div");
       w.className = "item-sub";
@@ -2490,11 +2532,15 @@ function drawPasswords() {
         secret.textContent = shownSecret ? p.password : "••••••••";
       }),
       iconBtn(ICONS.copy, t("pwCopy"), "", () => copySecret(p.password)),
+      ...(p.totp ? [iconBtn(ICONS.copy, t("pwTotpCopy"), "", async () => {
+        try { copySecret(await Totp.code(Totp.parse(p.totp))); } catch (e) { notice(t("pwTotpBad")); }
+      })] : []),
       iconBtn(ICONS.edit, t("edit"), "", () => {
         editingPwId = p.id;
         $("pw-title").value = p.title;
         $("pw-user").value = p.user;
         $("pw-pass").value = p.password;
+        $("pw-totp").value = p.totp;
         $("pw-url").value = p.url;
         $("pw-note").value = p.note;
         setPwFormMode();
@@ -2512,6 +2558,7 @@ function drawPasswords() {
     li.append(main, actions);
     list.appendChild(li);
   });
+  startTotp();
 }
 
 async function copySecret(text) {
@@ -2529,6 +2576,9 @@ async function copySecret(text) {
 
 function clearPasswordsUI() {
   pwCache = [];
+  totpItems = [];
+  clearInterval(totpTimer);
+  totpTimer = null;
   if ($("pw-list")) $("pw-list").innerHTML = "";
   resetPwForm();
   $("pw-search").value = "";
@@ -2574,11 +2624,13 @@ $("pw-form").addEventListener("submit", async (e) => {
     title: $("pw-title").value.trim(),
     user: $("pw-user").value.trim(),
     password: $("pw-pass").value,
+    totp: $("pw-totp").value.trim(),
     url: $("pw-url").value.trim(),
     note: $("pw-note").value.trim(),
   };
   if (!entry.title) return notice(t("pwNeedTitle"));
   if (!entry.password) return notice(t("pwNeedPass"));
+  if (entry.totp) { try { Totp.parse(entry.totp); } catch (err) { return notice(t("pwTotpBad")); } }
 
   $("pw-save").disabled = true;
   try {
@@ -2819,6 +2871,7 @@ Object.assign(I18N.si, I18N_APPS.si);
 initApps();
 initBackup();
 initShare();
+initPwa();
 initAi();
 initSupport();
 initAccount();

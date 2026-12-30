@@ -1,6 +1,11 @@
 // Extra translations for the apps added in Phase B/C. Merged into I18N by app.js at start.
 const I18N_APPS = {
   en: {
+    pwTotp: "Authenticator key or otpauth:// link (optional)", pwTotpBad: "That authenticator key is not valid.", pwTotpCopy: "Copy code",
+    trImgTitle: "Translate a photo", trImgInfo: "Choose a photo of a sign, menu, form or page. The text in it is read and translated into the language selected above as Translate to.",
+    trImgGo: "Translate photo", trImgPick: "Choose a photo first.", trImgBad: "Could not read that image.", trImgOrig: "Text found:",
+    trImgWarn: "The photo is shrunk on your device, then sent to Google Gemini through the PROJECT-ATLAS server. It is not stored. Counts as one AI request.",
+    pwaInstall: "Install app",
     adLabel: "Advertisement", adConsent: "Free plan shows ads. Allow personalised ads, or only non-personalised ones?", adAllow: "Personalised", adLimited: "Non-personalised only",
     share: "Share files", shInfo: "Create an end-to-end encrypted link to a file (max 4 MB). The file is encrypted in your browser; the decryption key is only inside the link after the # sign, so the server cannot read it. Anyone with the full link can download until it expires.",
     shLabel: "Label (optional)", shExp1: "Expires in 1 hour", shExp24: "Expires in 1 day", shExp168: "Expires in 7 days", shExp720: "Expires in 30 days",
@@ -11,7 +16,7 @@ const I18N_APPS = {
     shWarn: "Keep the full link private: whoever has it can download the file. If you lose the link you can copy it again from the list below (while the vault is unlocked).",
     privacy: "Privacy", terms: "Terms",
     accData: "Your data", accExportInfo: "Download your notes, passwords, contacts, projects and reminders as one file. The file is NOT encrypted, so keep it safe.",
-    accExport: "Export my data", accExportWarn: "The file will contain your passwords in plain text. Continue?", accNeedUnlock: "Unlock the vault first to export your data.",
+    accExport: "Export my data", accExportWarn: "The file will contain your passwords and authenticator keys in plain text. Continue?", accNeedUnlock: "Unlock the vault first to export your data.",
     accDelTitle: "Delete account", accDelInfo: "Permanently deletes your account, cloud backups, files, snapshots, support messages and devices. Data on this device is erased too. This cannot be undone. Any paid plan time left is lost.",
     accDelPh: "Type DELETE to confirm", accDelBtn: "Delete my account", accDelType: "Type DELETE in capital letters first.",
     accDelConfirm: "Delete your account and all data permanently?", accDeleted: "Your account was deleted.", accAdmin: "The owner account cannot be deleted here.", accDelFail: "Could not delete the account: ",
@@ -53,6 +58,11 @@ const I18N_APPS = {
     n_ticket_new: "New support ticket from {email}: {subject}", n_ticket_reply: "Support replied to \"{subject}\".",
   },
   si: {
+    pwTotp: "Authenticator යතුර හෝ otpauth:// link (අත්‍යවශ්‍ය නොවේ)", pwTotpBad: "ඒ authenticator යතුර වලංගු නැත.", pwTotpCopy: "කේතය පිටපත් කරන්න",
+    trImgTitle: "ඡායාරූපයක් පරිවර්තනය කරන්න", trImgInfo: "පුවරුවක්, menu එකක්, ෆෝරමයක් හෝ පිටුවක ඡායාරූපයක් තෝරන්න. එහි ඇති අකුරු කියවා ඉහත \"ඉලක්ක භාෂාවට\" පරිවර්තනය කරයි.",
+    trImgGo: "ඡායාරූපය පරිවර්තනය කරන්න", trImgPick: "මුලින් ඡායාරූපයක් තෝරන්න.", trImgBad: "ඒ රූපය කියවීමට නොහැකි විය.", trImgOrig: "හමු වූ පෙළ:",
+    trImgWarn: "ඡායාරූපය ඔබේ උපාංගයේදී කුඩා කර, PROJECT-ATLAS සේවාදායකය හරහා Google Gemini වෙත යවයි. එය ගබඩා නොකරයි. AI ඉල්ලීම් 1ක් ලෙස ගණන් වේ.",
+    pwaInstall: "App එක install කරන්න",
     adLabel: "දැන්වීම", adConsent: "Free plan එකේ දැන්වීම් පෙන්වයි. පෞද්ගලීකරණය කළ දැන්වීම්වලට ඉඩ දෙනවාද, නැතිනම් පෞද්ගලීකරණය නොකළ ඒවා පමණක්ද?", adAllow: "පෞද්ගලීකරණය", adLimited: "පෞද්ගලීකරණය නැති",
     share: "ගොනු බෙදාගන්න", shInfo: "ගොනුවකට (උපරිම 4 MB) end-to-end encrypted link එකක් සාදන්න. ගොනුව ඔබේ browser එකේදීම encrypt වේ; විකේතන යතුර ඇත්තේ link එකේ # ලකුණට පසු කොටසේ පමණයි, එබැවින් server එකට එය කියවිය නොහැක. සම්පූර්ණ link එක ඇති ඕනෑම කෙනෙකුට කල් ඉකුත් වන තුරු download කළ හැක.",
     shLabel: "ලේබලය (අත්‍යවශ්‍ය නොවේ)", shExp1: "පැය 1කින් කල් ඉකුත්", shExp24: "දින 1කින් කල් ඉකුත්", shExp168: "දින 7කින් කල් ඉකුත්", shExp720: "දින 30කින් කල් ඉකුත්",
@@ -63,7 +73,7 @@ const I18N_APPS = {
     shWarn: "සම්පූර්ණ link එක රහසිගතව තබන්න: එය ඇති ඕනෑම කෙනෙකුට ගොනුව download කළ හැක. link එක නැති වුණොත් vault එක unlock කර ඇති විට පහත ලැයිස්තුවෙන් නැවත පිටපත් කළ හැක.",
     privacy: "පෞද්ගලිකත්වය", terms: "කොන්දේසි",
     accData: "ඔබේ දත්ත", accExportInfo: "ඔබේ සටහන්, මුරපද, සම්බන්ධතා, ව්‍යාපෘති, සිහිකැඳවීම් එක ගොනුවක් ලෙස බාගන්න. ගොනුව සංකේතනය කර නැති නිසා ආරක්ෂිතව තබාගන්න.",
-    accExport: "මගේ දත්ත අපනයනය කරන්න", accExportWarn: "ගොනුවේ ඔබේ මුරපද සරල පෙළින් තිබේ. දිගටම කරන්නද?", accNeedUnlock: "දත්ත අපනයනයට මුලින් vault එක අගුළු හරින්න.",
+    accExport: "මගේ දත්ත අපනයනය කරන්න", accExportWarn: "ගොනුවේ ඔබේ මුරපද සහ authenticator යතුරු සරල පෙළින් (plain text) තිබේ. දිගටම කරන්නද?", accNeedUnlock: "දත්ත අපනයනයට මුලින් vault එක අගුළු හරින්න.",
     accDelTitle: "ගිණුම මකන්න", accDelInfo: "ඔබේ ගිණුම, cloud backup, ගොනු, snapshots, සහාය පණිවිඩ සහ උපාංග ස්ථිරවම මැකේ. මෙම උපාංගයේ දත්තත් මැකේ. මෙය ආපසු හැරවිය නොහැක. ඉතිරි ගෙවූ plan කාලය අහිමි වේ.",
     accDelPh: "තහවුරු කිරීමට DELETE ටයිප් කරන්න", accDelBtn: "මගේ ගිණුම මකන්න", accDelType: "මුලින් DELETE ඉංග්‍රීසි ලොකු අකුරෙන් ටයිප් කරන්න.",
     accDelConfirm: "ඔබේ ගිණුමත් සියලු දත්තත් ස්ථිරවම මකන්නද?", accDeleted: "ඔබේ ගිණුම මකා දැමුවා.", accAdmin: "අයිතිකරුගේ ගිණුම මෙතැනින් මැකිය නොහැක.", accDelFail: "ගිණුම මැකීමට නොහැකි විය: ",

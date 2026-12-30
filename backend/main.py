@@ -34,6 +34,7 @@ SUMMARIZE_PER_DAY = int(os.environ.get("SUMMARIZE_PER_DAY", "30"))
 summarize_limiter = RateLimiter([(SUMMARIZE_PER_HOUR, 3600), (SUMMARIZE_PER_DAY, 86400)])
 device_limiter = RateLimiter([(30, 3600)])
 translate_limiter = RateLimiter([(SUMMARIZE_PER_HOUR * 3, 3600), (SUMMARIZE_PER_DAY * 3, 86400)])
+image_limiter = RateLimiter([(SUMMARIZE_PER_HOUR, 3600), (SUMMARIZE_PER_DAY, 86400)])
 studio_limiter = RateLimiter([(SUMMARIZE_PER_HOUR * 3, 3600), (SUMMARIZE_PER_DAY * 3, 86400)])
 
 # New-device alert emails (Resend HTTP API). Alerts stay off until the key is set.
@@ -64,7 +65,7 @@ BILLING = (
 )
 checkout_limiter = RateLimiter([(5, 3600)])
 
-app = FastAPI(title="PROJECT-ATLAS API", version="0.5.0")
+app = FastAPI(title="PROJECT-ATLAS API", version="0.6.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -117,6 +118,11 @@ class TranslateRequest(BaseModel):
     target: str = "en"
 
 
+class ImageTranslateRequest(BaseModel):
+    image: str = Field(min_length=100, max_length=2_100_000)  # base64 of a JPEG/PNG/WebP, max ~1.5 MB decoded
+    target: str = "en"
+
+
 class StudioRequest(BaseModel):
     text: str = Field(min_length=1, max_length=8000)
     task: str = "rewrite"
@@ -124,7 +130,7 @@ class StudioRequest(BaseModel):
     language: str = "auto"
 
 
-async def run_ai(prompt, limiter, user, authorization):
+async def run_ai(prompt, limiter, user, authorization, image=None):
     """Shared flow for AI features: key check, per-user rate limit, plan quota, Gemini call, count usage."""
     if not GEMINI_API_KEY:
         raise HTTPException(status_code=500, detail="GEMINI_API_KEY is not set on the server")
@@ -140,7 +146,7 @@ async def run_ai(prompt, limiter, user, authorization):
         raise HTTPException(status_code=429, detail="You have used all AI requests for this month.")
     try:
         async with httpx.AsyncClient(timeout=60) as client:
-            text = await ai.generate(client, GEMINI_API_KEY, GEMINI_MODEL, prompt)
+            text = await ai.generate(client, GEMINI_API_KEY, GEMINI_MODEL, prompt, image)
     except ai.AIError as e:
         log.error("AI error %s: %s", e.status, e.detail)
         raise HTTPException(status_code=e.status, detail=e.detail)
@@ -158,6 +164,21 @@ async def translate(body: TranslateRequest, authorization: str = Header(default=
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     return {"translation": await run_ai(prompt, translate_limiter, user, authorization)}
+
+
+@app.post("/translate-image")
+async def translate_image(body: ImageTranslateRequest, authorization: str = Header(default=""), user=Depends(current_user)):
+    try:
+        image = ai.decode_image(body.image)
+        prompt = ai.image_translate_prompt(body.target)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    raw = await run_ai(prompt, image_limiter, user, authorization, image)
+    try:
+        original, translation = ai.parse_image_result(raw)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    return {"original": original, "translation": translation}
 
 
 @app.post("/studio")

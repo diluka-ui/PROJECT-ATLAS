@@ -1,6 +1,6 @@
 # PROJECT ATLAS: Future Roadmap
 
-Last updated: 2026-12-27
+Last updated: 2026-12-30
 Status legend: Planned / Implemented / Tested / Deployed.
 Items marked Planned are not implemented yet. Completed items are marked in the tables below.
 
@@ -34,7 +34,8 @@ Password reset by email code: Implemented + Tested + Deployed.
 ### Phase B: Services that fit the Device-First design
 | Item | Status |
 |---|---|
-| ATLAS Password Manager (encrypted vault, generator, strength checker) | Implemented, Tested, Deployed (device-only, no cloud backup yet) |
+| ATLAS Password Manager (encrypted vault, generator, strength checker, authenticator 2FA codes) | Implemented, Tested, Deployed (cloud copy via Backup Vault); authenticator codes awaiting live test |
+| ATLAS install to phone (PWA: home-screen app, offline shell) | Implemented, awaiting live test |
 | ATLAS Search (notes, file names, passwords; on-device) | Implemented, Tested, Deployed (AI-powered search still Planned) |
 | ATLAS Notifications (security, subscription) | Implemented, Tested, Deployed in-app (bell); AI notices and push still Planned |
 | ATLAS Ads (AdSense slots for Free plan, consent, off by default) | Implemented, switched OFF until AdSense approval |
@@ -46,7 +47,7 @@ Password reset by email code: Implemented + Tested + Deployed.
 ### Phase C: AI-powered services (Gemini via backend)
 | Item | Status |
 |---|---|
-| ATLAS Translate (Sinhala / English / Tamil text) | Implemented, Tested, Deployed (document and image text still Planned) |
+| ATLAS Translate (Sinhala / English / Tamil text) | Implemented, Tested, Deployed (photo text translate Implemented, awaiting live test; documents still Planned) |
 | ATLAS Studio (AI writing, rewrite, proofread, prompts) | Implemented, Tested, Deployed (documents and presentations still Planned) |
 | ATLAS Automate (scheduled tasks, workflows) | Partly: Reminders implemented; workflows Planned |
 | ATLAS Projects (tasks, progress; team sharing still Planned) | Implemented, Tested, Deployed |
@@ -54,9 +55,9 @@ Password reset by email code: Implemented + Tested + Deployed.
 ### Phase D: Monetisation and sharing (needs Phase A tiers first)
 | Item | Status |
 |---|---|
-| ATLAS Ads (Free tier only, max 1 non-skippable ad/day, no ads for Plus/Pro/Business/ATLAS ONE) | Planned |
+| ATLAS Ads: AdSense slots built (see Phase B); the "1 non-skippable ad/day" video-ad policy below is NOT built | Partly |
 | ATLAS Ads Manager (advertisers, campaigns, scheduling, limits, analytics, revenue, invalid view detection) | Planned |
-| ATLAS Drive Share (password links, expiry, view-only, revoke) | Planned |
+| ATLAS Drive Share (extra: password-protected links, view-only) | Basic version done in Phase B; extras Planned |
 | ATLAS Family (groups, shared storage, parental controls) | Planned |
 
 ### Phase E: Long-term, large platforms

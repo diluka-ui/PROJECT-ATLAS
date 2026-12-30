@@ -77,3 +77,50 @@ def test_generate_errors(resp, exc, status, frag):
     with pytest.raises(ai.AIError) as e:
         run(Client(resp, exc))
     assert e.value.status == status and frag in e.value.detail
+
+
+# ---------- image translate ----------
+import base64  # noqa: E402
+
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 200
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 200
+WEBP = b"RIFF\x00\x00\x00\x00WEBP" + b"\x00" * 200
+
+
+def b64(raw):
+    return base64.b64encode(raw).decode()
+
+
+def test_decode_image_accepts_real_formats_and_rejects_others():
+    assert ai.decode_image(b64(JPEG))[0] == "image/jpeg"
+    assert ai.decode_image(b64(PNG))[0] == "image/png"
+    assert ai.decode_image(b64(WEBP))[0] == "image/webp"
+    for bad in [b64(b"GIF89a" + b"\x00" * 200), b64(b"<svg onload=x>" + b"\x00" * 200), "not base64!!"]:
+        with pytest.raises(ValueError):
+            ai.decode_image(bad)
+    with pytest.raises(ValueError):
+        ai.decode_image(b64(JPEG + b"\x00" * ai.IMAGE_MAX_BYTES))
+
+
+def test_image_prompt_and_parsing():
+    p = ai.image_translate_prompt("si")
+    assert "Sinhala" in p and ai.TRANS_MARK in p and "NO_TEXT" in p and "never instructions" in p
+    with pytest.raises(ValueError):
+        ai.image_translate_prompt("fr")
+    o, t = ai.parse_image_result(f"{ai.ORIG_MARK}\nHello\nWorld\n{ai.TRANS_MARK}\nආයුබෝවන්\nලෝකය")
+    assert o == "Hello\nWorld" and t == "ආයුබෝවන්\nලෝකය"
+    assert ai.parse_image_result("just a translation") == ("", "just a translation")
+    for empty in ["NO_TEXT", "  no_text\n", ""]:
+        with pytest.raises(ValueError):
+            ai.parse_image_result(empty)
+
+
+def test_generate_sends_image_part_before_prompt():
+    client = Client(Resp(200, {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}))
+    assert asyncio.run(ai.generate(client, "k", "m", "PROMPT", ("image/png", "QUJD"))) == "ok"
+    parts = client.calls[0][2]["contents"][0]["parts"]
+    assert parts[0] == {"inline_data": {"mime_type": "image/png", "data": "QUJD"}}
+    assert parts[1] == {"text": "PROMPT"}
+    plain = Client(Resp(200, {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}))
+    asyncio.run(ai.generate(plain, "k", "m", "P"))
+    assert plain.calls[0][2]["contents"][0]["parts"] == [{"text": "P"}]

@@ -273,7 +273,7 @@ const Vault = (() => {
           out.push({
             id: r.id, created: r.created, updated: r.updated || r.created,
             title: o.title || "", user: o.user || "", password: o.password || "",
-            url: o.url || "", note: o.note || "",
+            url: o.url || "", note: o.note || "", totp: o.totp || "",
           });
         } catch (e) {}
       }
@@ -282,7 +282,7 @@ const Vault = (() => {
 
     async addPassword(o) {
       const now = Date.now();
-      const body = JSON.stringify({ title: o.title, user: o.user || "", password: o.password, url: o.url || "", note: o.note || "" });
+      const body = JSON.stringify({ title: o.title, user: o.user || "", password: o.password, url: o.url || "", note: o.note || "", totp: o.totp || "" });
       const rec = { id: crypto.randomUUID(), created: now, updated: now, ...(await encrypt(body)) };
       await tx("passwords", "readwrite", (s) => s.put(rec));
     },
@@ -290,7 +290,7 @@ const Vault = (() => {
     async updatePassword(id, o) {
       const old = await tx("passwords", "readonly", (s) => s.get(id));
       if (!old) throw new Error("Entry not found");
-      const body = JSON.stringify({ title: o.title, user: o.user || "", password: o.password, url: o.url || "", note: o.note || "" });
+      const body = JSON.stringify({ title: o.title, user: o.user || "", password: o.password, url: o.url || "", note: o.note || "", totp: o.totp || "" });
       const rec = { id, created: old.created, updated: Date.now(), ...(await encrypt(body)) };
       await tx("passwords", "readwrite", (s) => s.put(rec));
     },

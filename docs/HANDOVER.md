@@ -138,9 +138,13 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 
 - Ads (Free plan, Google AdSense): `frontend/js/ads.js`, OFF by default (`ADS_ENABLED=false`, empty `ADSENSE_CLIENT`/`ADSENSE_SLOT`). Slots (`.ad-slot[data-ad-page]`) only on home, notifications, translate, studio, support, status; never on pages with vault data. Shown only when `user_plans` says free/expired (errors = no ads). Consent prompt (personalised / non-personalised) before anything is loaded from Google; choice in localStorage `atlas-ads-consent`. To go live the owner needs: an AdSense-approved site on an own domain (AdSense normally does not approve github.io subpaths, and ads.txt must sit at the domain root), then set the three constants, bump `?v=` on all tags, push. Ads Manager (self-serve advertiser UI) is NOT built.
 
+- PWA: `frontend/manifest.webmanifest`, `icons/`, `sw.js`, `js/pwa.js`. The service worker is network-first for own files (4 s timeout then cache), stale-while-revalidate for the supabase-js CDN file, and ignores every other origin and share.html. **`VERSION` in sw.js must equal the `?v=` value** (it names the cache; bumping it drops the old cache). Install button is in Profile > Settings (shown only when the browser offers installing).
+- Image translate: backend `POST /translate-image` (v0.6.0; base64 JPEG/PNG/WebP <=1.5 MB checked by magic bytes, own rate limiter, counts as one AI request, returns original + translation). The browser shrinks photos to <=1600 px JPEG first (`shrinkImage` in ai.js).
+- Authenticator codes: optional `totp` field inside each encrypted password entry (base32 key or otpauth:// link; SHA1/256/512, 6-8 digits, 5-120 s). `js/totp.js` is RFC 6238-tested. Included in backups and in "Export my data" (plain text, warned).
+
 ## Cache busting
-- frontend/index.html loads every own script and the stylesheet with `?v=20261230a`. When you change any JS/CSS file,
-  change that version text in ALL those tags (same value everywhere, e.g. 20261230a). Otherwise phones may keep an old cached file
+- frontend/index.html loads every own script and the stylesheet with `?v=20261230b`. When you change any JS/CSS file,
+  change that version text in ALL those tags (same value everywhere, e.g. 20261230b). Otherwise phones may keep an old cached file
   and show a mix of old and new code.
 
 ## Known limitations

@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0a0a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>PROJECT-ATLAS</title>
   <script>
     try {
@@ -11,7 +15,7 @@
       if (th) document.documentElement.setAttribute("data-theme", th);
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261230a">
+  <link rel="stylesheet" href="css/style.css?v=20261230b">
 </head>
 <body>
   <div class="bg-orb orb-1"></div>
@@ -106,6 +110,7 @@
       <div class="tools">
         <button type="button" class="ghost small" data-action="theme"></button>
         <button type="button" class="ghost small" data-action="lang"></button>
+          <button id="pwa-install" type="button" class="ghost small hidden" data-i18n="pwaInstall"></button>
       </div>
     <p class="muted center file-hint"><a href="privacy.html" data-i18n="privacy"></a> · <a href="terms.html" data-i18n="terms"></a></p>
     </main>
@@ -276,6 +281,7 @@
             <button id="pw-generate" type="button" class="ghost small" data-i18n="pwGenerate"></button>
           </div>
 
+          <input id="pw-totp" type="password" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="pwTotp">
           <input id="pw-url" type="text" maxlength="300" data-i18n-ph="pwUrl">
           <textarea id="pw-note" rows="2" maxlength="1000" data-i18n-ph="pwNote"></textarea>
           <button id="pw-save" type="submit" class="btn"></button>
@@ -447,6 +453,16 @@
         <div id="tr-out" class="ai-result hidden"></div>
         <button id="tr-copy" type="button" class="ghost small hidden" data-i18n="copy"></button>
         <p class="muted center file-hint" data-i18n="aiWarningShort"></p>
+      </div>
+      <div class="card stackcol">
+        <p class="label" data-i18n="trImgTitle"></p>
+        <p class="muted" data-i18n="trImgInfo"></p>
+        <input id="tr-img" type="file" accept="image/jpeg,image/png,image/webp">
+        <button id="tr-img-go" type="button" class="btn" data-i18n="trImgGo"></button>
+        <div id="tr-img-orig" class="ai-result hidden"></div>
+        <div id="tr-img-out" class="ai-result hidden"></div>
+        <button id="tr-img-copy" type="button" class="ghost small hidden" data-i18n="copy"></button>
+        <p class="muted center file-hint" data-i18n="trImgWarn"></p>
       </div>
       <div class="ad-slot hidden" data-ad-page="translate"></div>
     </div>
@@ -663,16 +679,18 @@
   <p id="notice" class="toast"></p>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/vault.js?v=20261230a"></script>
-  <script src="js/passwords.js?v=20261230a"></script>
-  <script src="js/i18n-apps.js?v=20261230a"></script>
-  <script src="js/apps.js?v=20261230a"></script>
-  <script src="js/backup.js?v=20261230a"></script>
-  <script src="js/share.js?v=20261230a"></script>
-  <script src="js/ads.js?v=20261230a"></script>
-  <script src="js/ai.js?v=20261230a"></script>
-  <script src="js/support.js?v=20261230a"></script>
-  <script src="js/account.js?v=20261230a"></script>
-  <script src="js/app.js?v=20261230a"></script>
+  <script src="js/vault.js?v=20261230b"></script>
+  <script src="js/passwords.js?v=20261230b"></script>
+  <script src="js/totp.js?v=20261230b"></script>
+  <script src="js/i18n-apps.js?v=20261230b"></script>
+  <script src="js/apps.js?v=20261230b"></script>
+  <script src="js/backup.js?v=20261230b"></script>
+  <script src="js/share.js?v=20261230b"></script>
+  <script src="js/ads.js?v=20261230b"></script>
+  <script src="js/pwa.js?v=20261230b"></script>
+  <script src="js/ai.js?v=20261230b"></script>
+  <script src="js/support.js?v=20261230b"></script>
+  <script src="js/account.js?v=20261230b"></script>
+  <script src="js/app.js?v=20261230b"></script>
 </body>
 </html>
