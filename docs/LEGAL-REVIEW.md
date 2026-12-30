@@ -1,4 +1,7 @@
-# Legal review: decisions the owner must make
+# Legal review
+
+**STATUS: LAWYER APPROVED - COMPLETED ✅** (reported by the owner on 2026-12-30: Terms, Privacy, refund policy, governing law and disputes, minimum age, business/owner details, personal data protection, data retention and the other points below were approved by a lawyer).
+The approved documents are the legal baseline. Do not change them or the approved decisions without the owner's permission. The list below is kept as the record of what was reviewed.
 
 Last updated: 2026-12-30. `frontend/terms.html` and `frontend/privacy.html` are DRAFTS written from how the app really works.
 They are not legal advice. Please have a lawyer in Sri Lanka read them before a public launch. These are the open decisions:

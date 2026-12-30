@@ -36,7 +36,7 @@ Password reset by email code: Implemented + Tested + Deployed.
 |---|---|
 | ATLAS Password Manager (encrypted vault, generator, strength checker, authenticator 2FA codes) | Implemented, Tested, Deployed (cloud copy via Backup Vault); authenticator codes Tested |
 | Plan changes: cancel plan, upgrade credit (proration), lower plan only after the current ends | DB applied 2026-12-30 and rollback-tested; UI browser-tested; awaiting live test |
-| Legal drafts review checklist (docs/LEGAL-REVIEW.md) | Written; owner decisions needed (refund, governing law, age, business name) |
+| Legal review (Terms, Privacy, refund policy, governing law, minimum age, business/owner details, personal data protection, data retention, other points in docs/LEGAL-REVIEW.md) | **LAWYER APPROVED - COMPLETED ✅** (reported by the owner on 2026-12-30). The approved documents are the legal baseline and must not be changed without the owner's permission |
 | ATLAS install to phone (PWA: home-screen app) | Built. On the owner's Vivo Y93, Chrome "Install app" (WebAPK) closes immediately, even for a bare test PWA, so it is a phone/Chrome issue. "Add to Home screen" works and is the recommended way there. Offline mode OFF |
 | ATLAS Search (notes, file names, passwords; on-device) | Implemented, Tested, Deployed (AI-powered search still Planned) |
 | ATLAS Notifications (security, subscription) | Implemented, Tested, Deployed in-app (bell); AI notices and push still Planned |
@@ -86,4 +86,4 @@ Password reset by email code: Implemented + Tested + Deployed.
 ## Open questions before Phase D
 - Where ad videos are hosted and how views are verified.
 - Payment provider for paid tiers (manual bank transfer for now; PayHere is built but off; other gateways checked: Stripe not available in Sri Lanka).
-- Legal pages: privacy policy and terms (needed before public launch).
+- Legal pages: privacy policy and terms. DONE: lawyer approved (reported by the owner, 2026-12-30).
