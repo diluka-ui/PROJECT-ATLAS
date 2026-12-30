@@ -34,8 +34,8 @@ Password reset by email code: Implemented + Tested + Deployed.
 ### Phase B: Services that fit the Device-First design
 | Item | Status |
 |---|---|
-| ATLAS Password Manager (encrypted vault, generator, strength checker, authenticator 2FA codes) | Implemented, Tested, Deployed (cloud copy via Backup Vault); authenticator codes awaiting live test |
-| ATLAS install to phone (PWA: home-screen app) | Installs; opening closed immediately on first test (offline caching removed in a fix, awaiting retest); offline mode OFF |
+| ATLAS Password Manager (encrypted vault, generator, strength checker, authenticator 2FA codes) | Implemented, Tested, Deployed (cloud copy via Backup Vault); authenticator codes Tested |
+| ATLAS install to phone (PWA: home-screen app) | Built. On the owner's Vivo Y93, Chrome "Install app" (WebAPK) closes immediately, even for a bare test PWA, so it is a phone/Chrome issue. "Add to Home screen" works and is the recommended way there. Offline mode OFF |
 | ATLAS Search (notes, file names, passwords; on-device) | Implemented, Tested, Deployed (AI-powered search still Planned) |
 | ATLAS Notifications (security, subscription) | Implemented, Tested, Deployed in-app (bell); AI notices and push still Planned |
 | ATLAS Ads (AdSense slots for Free plan, consent, off by default) | Implemented, switched OFF until AdSense approval |
@@ -47,8 +47,8 @@ Password reset by email code: Implemented + Tested + Deployed.
 ### Phase C: AI-powered services (Gemini via backend)
 | Item | Status |
 |---|---|
-| ATLAS Translate (Sinhala / English / Tamil text) | Implemented, Tested, Deployed (photo text translate Implemented, awaiting live test; documents still Planned) |
-| ATLAS Studio (AI writing, rewrite, proofread, prompts) | Implemented, Tested, Deployed (documents and presentations still Planned) |
+| ATLAS Translate (Sinhala / English / Tamil text) | Implemented, Tested, Deployed (photo text translate Implemented, Tested, Deployed; documents still Planned) |
+| ATLAS Studio (AI writing, rewrite, proofread, prompts) | Implemented, Tested, Deployed; export to Word (.docx) and PDF Implemented, awaiting live test (presentations still Planned) |
 | ATLAS Automate (scheduled tasks, workflows) | Partly: Reminders implemented; workflows Planned |
 | ATLAS Projects (tasks, progress; team sharing still Planned) | Implemented, Tested, Deployed |
 

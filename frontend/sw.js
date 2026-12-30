@@ -1,7 +1,7 @@
 // Minimal service worker: only makes the app installable. It does NOT intercept requests or cache anything
 // (the first version cached files for offline use; installed apps closed right after opening on a test phone,
 // so caching is switched off until it can be re-added safely). It also removes caches left by that version.
-const VERSION = "20261230c";
+const VERSION = "20261230d";
 
 self.addEventListener("install", () => self.skipWaiting());
 

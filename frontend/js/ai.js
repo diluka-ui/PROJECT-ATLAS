@@ -96,14 +96,22 @@ function initAi() {
     out.textContent = t("aiBusy");
     $("st-copy").classList.add("hidden");
     $("st-note").classList.add("hidden");
+    $("st-docx").classList.add("hidden");
+    $("st-pdf").classList.add("hidden");
     try {
       const r = await callAi("/studio", { text, task: $("st-task").value, tone: $("st-tone").value, language: $("st-lang").value });
       out.textContent = r.result;
       $("st-copy").classList.remove("hidden");
       $("st-note").classList.remove("hidden");
+      $("st-docx").classList.remove("hidden");
+      $("st-pdf").classList.remove("hidden");
     } catch (e) { out.textContent = t("aiFail") + errText(e); }
     finally { $("st-go").disabled = false; }
   });
+  $("st-docx").addEventListener("click", () => {
+    Docx.downloadDocx("atlas-studio-" + new Date().toISOString().slice(0, 10) + ".docx", "", $("st-out").textContent);
+  });
+  $("st-pdf").addEventListener("click", () => Docx.printPdf("PROJECT-ATLAS Studio", $("st-out").textContent));
   $("st-copy").addEventListener("click", () => copyText($("st-out").textContent));
   $("st-note").addEventListener("click", async () => {
     if (!Vault.isUnlocked()) return notice(t("stLocked"));

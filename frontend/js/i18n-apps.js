@@ -1,6 +1,7 @@
 // Extra translations for the apps added in Phase B/C. Merged into I18N by app.js at start.
 const I18N_APPS = {
   en: {
+    stDocx: "Download Word (.docx)", stPdf: "Save as PDF",
     pwTotp: "Authenticator key or otpauth:// link (optional)", pwTotpBad: "That authenticator key is not valid.", pwTotpCopy: "Copy code",
     trImgTitle: "Translate a photo", trImgInfo: "Choose a photo of a sign, menu, form or page. The text in it is read and translated into the language selected above as Translate to.",
     trImgGo: "Translate photo", trImgPick: "Choose a photo first.", trImgBad: "Could not read that image.", trImgOrig: "Text found:",
@@ -58,6 +59,7 @@ const I18N_APPS = {
     n_ticket_new: "New support ticket from {email}: {subject}", n_ticket_reply: "Support replied to \"{subject}\".",
   },
   si: {
+    stDocx: "Word (.docx) ලෙස බාගන්න", stPdf: "PDF ලෙස සුරකින්න",
     pwTotp: "Authenticator යතුර හෝ otpauth:// link (අත්‍යවශ්‍ය නොවේ)", pwTotpBad: "ඒ authenticator යතුර වලංගු නැත.", pwTotpCopy: "කේතය පිටපත් කරන්න",
     trImgTitle: "ඡායාරූපයක් පරිවර්තනය කරන්න", trImgInfo: "පුවරුවක්, menu එකක්, ෆෝරමයක් හෝ පිටුවක ඡායාරූපයක් තෝරන්න. එහි ඇති අකුරු කියවා ඉහත \"ඉලක්ක භාෂාවට\" පරිවර්තනය කරයි.",
     trImgGo: "ඡායාරූපය පරිවර්තනය කරන්න", trImgPick: "මුලින් ඡායාරූපයක් තෝරන්න.", trImgBad: "ඒ රූපය කියවීමට නොහැකි විය.", trImgOrig: "හමු වූ පෙළ:",
