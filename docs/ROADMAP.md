@@ -35,7 +35,7 @@ Password reset by email code: Implemented + Tested + Deployed.
 | Item | Status |
 |---|---|
 | ATLAS Password Manager (encrypted vault, generator, strength checker, authenticator 2FA codes) | Implemented, Tested, Deployed (cloud copy via Backup Vault); authenticator codes awaiting live test |
-| ATLAS install to phone (PWA: home-screen app, offline shell) | Implemented, awaiting live test |
+| ATLAS install to phone (PWA: home-screen app) | Installs; opening closed immediately on first test (offline caching removed in a fix, awaiting retest); offline mode OFF |
 | ATLAS Search (notes, file names, passwords; on-device) | Implemented, Tested, Deployed (AI-powered search still Planned) |
 | ATLAS Notifications (security, subscription) | Implemented, Tested, Deployed in-app (bell); AI notices and push still Planned |
 | ATLAS Ads (AdSense slots for Free plan, consent, off by default) | Implemented, switched OFF until AdSense approval |
