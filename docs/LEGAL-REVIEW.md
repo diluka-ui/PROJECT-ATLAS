@@ -1,8 +1,8 @@
 # Legal review
 
-**LAWYER REVIEW: APPROVED**
-**FINAL LEGAL TEXT IN REPOSITORY: PENDING VERIFICATION**
-**LIVE SITE LEGAL TEXT: NOT YET VERIFIED**
+**LAWYER APPROVAL: REPORTED RECEIVED**
+**LEGAL DOCUMENT COMPLETION: PENDING**
+**LIVE SITE LEGAL VERIFICATION: PENDING**
 
 The owner reports (2026-12-30) that a lawyer approved all items below. The exact approved decisions are not yet recorded in the repository: see `docs/LEGAL-FINAL-TEXT-NEEDED.md` for the audit and the information still required. Do not change the legal pages or the approved decisions without the owner's permission. The list below is kept as the record of what was reviewed.
 

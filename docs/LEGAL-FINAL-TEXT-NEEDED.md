@@ -1,8 +1,8 @@
 # Legal text: what is still needed
 
-LAWYER REVIEW: APPROVED
-FINAL LEGAL TEXT IN REPOSITORY: PENDING VERIFICATION
-LIVE SITE LEGAL TEXT: NOT YET VERIFIED
+LAWYER APPROVAL: REPORTED RECEIVED
+LEGAL DOCUMENT COMPLETION: PENDING
+LIVE SITE LEGAL VERIFICATION: PENDING
 
 Updated 2026-12-30. The owner reports that a lawyer approved every item in `docs/LEGAL-REVIEW.md`. The exact approved decisions are not
 recorded in the repository, so `frontend/terms.html` and `frontend/privacy.html` (English and Sinhala) must be treated as the earlier drafts.
@@ -36,12 +36,23 @@ Please send the lawyer-approved wording (or the final document files). For each 
 8. **Approved version date** to print as "Last updated": ______
 9. Whether the "Draft ... not legal advice" banner is to be **removed** or replaced by other text: ______
 
+## 2b. Outstanding documentation issues (owner list, 2026-12-30)
+1. Draft banners remain on Terms and Privacy (kept until the final approved wording is inserted).
+2. Refund policy still "to be set by the owner".
+3. Governing law still "to be confirmed by the owner (Sri Lanka)"; courts and dispute resolution not specified.
+4. Minimum age not mentioned.
+5. Business identity: email only; legal business name and postal address missing.
+6. Data retention: no specific period stated.
+7. Personal data protection: user rights, complaint procedure and international transfers not adequately covered.
+8. "Last updated" shows the editing date (2026-12-30), not necessarily the approval date.
+Rules: nothing is invented; the live site stays unchanged until the final text is confirmed; the final wording is compared with the lawyer-approved documents (owner supplies them) before and after deployment.
+
 ## 3. What will happen once the owner confirms
 
 1. Update `frontend/terms.html` and `frontend/privacy.html` (English and Sinhala) with exactly that wording, and nothing else. Record the values in `docs/LEGAL-REVIEW.md`.
 2. Bump the `?v=` cache value on all tags as usual, run the existing tests, hand over the files for the owner to push.
 3. After the push and the GitHub Pages deploy, **verify the deployed site**: fetch the live `terms.html` and `privacy.html` and compare their text with the approved wording; report any difference. (My tools could not reach the live site earlier, so if that is still true the owner opens the pages and confirms; the status then moves to VERIFIED only with that confirmation.)
-4. Only then change the status lines to: FINAL LEGAL TEXT IN REPOSITORY: VERIFIED, and LIVE SITE LEGAL TEXT: VERIFIED.
+4. Only then change the status lines to: LEGAL DOCUMENT COMPLETION: COMPLETE, and LIVE SITE LEGAL VERIFICATION: VERIFIED.
 
 ## 4. Not changed
 Application code, database and all features are untouched by this audit. Only documentation changed.
