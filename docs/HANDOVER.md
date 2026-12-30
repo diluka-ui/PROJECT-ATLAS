@@ -142,10 +142,11 @@ Last updated: 2026-12-27 (Phase B: Passwords, Search, Notifications)
 - Image translate: backend `POST /translate-image` (v0.6.0; base64 JPEG/PNG/WebP <=1.5 MB checked by magic bytes, own rate limiter, counts as one AI request, returns original + translation). The browser shrinks photos to <=1600 px JPEG first (`shrinkImage` in ai.js).
 - Authenticator codes: optional `totp` field inside each encrypted password entry (base32 key or otpauth:// link; SHA1/256/512, 6-8 digits, 5-120 s). `js/totp.js` is RFC 6238-tested. Included in backups and in "Export my data" (plain text, warned).
 - Studio export: `js/docx.js` writes a .docx with a tiny built-in ZIP writer (validated with python-docx and LibreOffice; Sinhala text preserved) and prints a clean page in a hidden iframe for "Save as PDF". No libraries, no network.
+- Document translate: backend `POST /translate-document` (v0.7.0): either a base64 PDF (<=3 MB, `%PDF-` magic checked, sent to Gemini as inline data) or plain text (<=20,000 chars; .docx/.txt text is extracted in the browser by `Docx.extractText`, which reads the ZIP itself and inflates with DecompressionStream). Own rate limiter (half the summarize limits), one AI request per document. Scanned PDFs depend on Gemini's own OCR.
 
 ## Cache busting
-- frontend/index.html loads every own script and the stylesheet with `?v=20261230d`. When you change any JS/CSS file,
-  change that version text in ALL those tags (same value everywhere, e.g. 20261230d). Otherwise phones may keep an old cached file
+- frontend/index.html loads every own script and the stylesheet with `?v=20261230e`. When you change any JS/CSS file,
+  change that version text in ALL those tags (same value everywhere, e.g. 20261230e). Otherwise phones may keep an old cached file
   and show a mix of old and new code.
 
 ## Known limitations

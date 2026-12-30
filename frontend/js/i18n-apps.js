@@ -1,6 +1,10 @@
 // Extra translations for the apps added in Phase B/C. Merged into I18N by app.js at start.
 const I18N_APPS = {
   en: {
+    trDocTitle: "Translate a document", trDocInfo: "Choose a PDF (up to 3 MB), a Word (.docx) file or a text (.txt) file. It is translated into the language selected above as Translate to. Text files are limited to about 20,000 characters.",
+    trDocGo: "Translate document", trDocPick: "Choose a file first.", trDocBig: "The PDF is larger than 3 MB.", trDocBad: "Could not read that file. Use a PDF, .docx or .txt file.",
+    trDocEmpty: "The file has no text.", trDocLong: "The text is too long (max about 20,000 characters). Split the file and try again.",
+    trDocWarn: "The document is sent to Google Gemini through the PROJECT-ATLAS server. It is not stored. Counts as one AI request. Scanned PDFs may translate less accurately.",
     stDocx: "Download Word (.docx)", stPdf: "Save as PDF",
     pwTotp: "Authenticator key or otpauth:// link (optional)", pwTotpBad: "That authenticator key is not valid.", pwTotpCopy: "Copy code",
     trImgTitle: "Translate a photo", trImgInfo: "Choose a photo of a sign, menu, form or page. The text in it is read and translated into the language selected above as Translate to.",
@@ -59,6 +63,10 @@ const I18N_APPS = {
     n_ticket_new: "New support ticket from {email}: {subject}", n_ticket_reply: "Support replied to \"{subject}\".",
   },
   si: {
+    trDocTitle: "ලේඛනයක් පරිවර්තනය කරන්න", trDocInfo: "PDF (3 MB දක්වා), Word (.docx) හෝ text (.txt) ගොනුවක් තෝරන්න. එය ඉහත \"ඉලක්ක භාෂාවට\" පරිවර්තනය කරයි. Text ගොනු අක්ෂර 20,000ක් පමණට සීමා වේ.",
+    trDocGo: "ලේඛනය පරිවර්තනය කරන්න", trDocPick: "මුලින් ගොනුවක් තෝරන්න.", trDocBig: "PDF එක 3 MB ට වැඩියි.", trDocBad: "ඒ ගොනුව කියවීමට නොහැකි විය. PDF, .docx හෝ .txt ගොනුවක් භාවිතා කරන්න.",
+    trDocEmpty: "ගොනුවේ පෙළක් නැත.", trDocLong: "පෙළ ඉතා දිගයි (උපරිම අක්ෂර 20,000ක් පමණ). ගොනුව බෙදා නැවත උත්සාහ කරන්න.",
+    trDocWarn: "ලේඛනය PROJECT-ATLAS සේවාදායකය හරහා Google Gemini වෙත යවයි. එය ගබඩා නොකරයි. AI ඉල්ලීම් 1ක් ලෙස ගණන් වේ. Scan කළ PDF අඩු නිරවද්‍යතාවයකින් පරිවර්තනය විය හැක.",
     stDocx: "Word (.docx) ලෙස බාගන්න", stPdf: "PDF ලෙස සුරකින්න",
     pwTotp: "Authenticator යතුර හෝ otpauth:// link (අත්‍යවශ්‍ය නොවේ)", pwTotpBad: "ඒ authenticator යතුර වලංගු නැත.", pwTotpCopy: "කේතය පිටපත් කරන්න",
     trImgTitle: "ඡායාරූපයක් පරිවර්තනය කරන්න", trImgInfo: "පුවරුවක්, menu එකක්, ෆෝරමයක් හෝ පිටුවක ඡායාරූපයක් තෝරන්න. එහි ඇති අකුරු කියවා ඉහත \"ඉලක්ක භාෂාවට\" පරිවර්තනය කරයි.",

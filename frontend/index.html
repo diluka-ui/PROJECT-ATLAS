@@ -15,7 +15,7 @@
       if (th) document.documentElement.setAttribute("data-theme", th);
     } catch (e) {}
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261230d">
+  <link rel="stylesheet" href="css/style.css?v=20261230e">
 </head>
 <body>
   <div class="bg-orb orb-1"></div>
@@ -464,6 +464,19 @@
         <button id="tr-img-copy" type="button" class="ghost small hidden" data-i18n="copy"></button>
         <p class="muted center file-hint" data-i18n="trImgWarn"></p>
       </div>
+      <div class="card stackcol">
+        <p class="label" data-i18n="trDocTitle"></p>
+        <p class="muted" data-i18n="trDocInfo"></p>
+        <input id="tr-doc" type="file" accept=".pdf,.docx,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        <button id="tr-doc-go" type="button" class="btn" data-i18n="trDocGo"></button>
+        <div id="tr-doc-out" class="ai-result hidden"></div>
+        <div class="tools">
+          <button id="tr-doc-copy" type="button" class="ghost small hidden" data-i18n="copy"></button>
+          <button id="tr-doc-docx" type="button" class="ghost small hidden" data-i18n="stDocx"></button>
+          <button id="tr-doc-pdf" type="button" class="ghost small hidden" data-i18n="stPdf"></button>
+        </div>
+        <p class="muted center file-hint" data-i18n="trDocWarn"></p>
+      </div>
       <div class="ad-slot hidden" data-ad-page="translate"></div>
     </div>
 
@@ -681,19 +694,19 @@
   <p id="notice" class="toast"></p>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/vault.js?v=20261230d"></script>
-  <script src="js/passwords.js?v=20261230d"></script>
-  <script src="js/totp.js?v=20261230d"></script>
-  <script src="js/i18n-apps.js?v=20261230d"></script>
-  <script src="js/apps.js?v=20261230d"></script>
-  <script src="js/backup.js?v=20261230d"></script>
-  <script src="js/share.js?v=20261230d"></script>
-  <script src="js/ads.js?v=20261230d"></script>
-  <script src="js/pwa.js?v=20261230d"></script>
-  <script src="js/docx.js?v=20261230d"></script>
-  <script src="js/ai.js?v=20261230d"></script>
-  <script src="js/support.js?v=20261230d"></script>
-  <script src="js/account.js?v=20261230d"></script>
-  <script src="js/app.js?v=20261230d"></script>
+  <script src="js/vault.js?v=20261230e"></script>
+  <script src="js/passwords.js?v=20261230e"></script>
+  <script src="js/totp.js?v=20261230e"></script>
+  <script src="js/i18n-apps.js?v=20261230e"></script>
+  <script src="js/apps.js?v=20261230e"></script>
+  <script src="js/backup.js?v=20261230e"></script>
+  <script src="js/share.js?v=20261230e"></script>
+  <script src="js/ads.js?v=20261230e"></script>
+  <script src="js/pwa.js?v=20261230e"></script>
+  <script src="js/docx.js?v=20261230e"></script>
+  <script src="js/ai.js?v=20261230e"></script>
+  <script src="js/support.js?v=20261230e"></script>
+  <script src="js/account.js?v=20261230e"></script>
+  <script src="js/app.js?v=20261230e"></script>
 </body>
 </html>

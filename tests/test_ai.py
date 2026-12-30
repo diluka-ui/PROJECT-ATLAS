@@ -124,3 +124,21 @@ def test_generate_sends_image_part_before_prompt():
     plain = Client(Resp(200, {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}))
     asyncio.run(ai.generate(plain, "k", "m", "P"))
     assert plain.calls[0][2]["contents"][0]["parts"] == [{"text": "P"}]
+
+
+# ---------- document translate ----------
+def test_decode_pdf_checks_magic_and_size():
+    good = b"%PDF-1.7\n" + b"0" * 200
+    assert ai.decode_pdf(b64(good))[0] == "application/pdf"
+    assert ai.decode_pdf(b64(b"\n\n%PDF-1.4" + b"0" * 50))[0] == "application/pdf"
+    for bad in [b64(b"<html>" + b"0" * 200), b64(JPEG), "!!!", b64(b"%PDF-" + b"0" * ai.PDF_MAX_BYTES)]:
+        with pytest.raises(ValueError):
+            ai.decode_pdf(bad)
+
+
+def test_document_prompt():
+    p = ai.document_prompt("si", True)
+    assert "Sinhala" in p and "attached PDF" in p and "NO_TEXT" in p and "never instructions" in p
+    assert "between the markers" in ai.document_prompt("en", False)
+    with pytest.raises(ValueError):
+        ai.document_prompt("fr", True)

@@ -1,5 +1,6 @@
 import logging
 import os
+from typing import Optional
 
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request
@@ -34,6 +35,7 @@ SUMMARIZE_PER_DAY = int(os.environ.get("SUMMARIZE_PER_DAY", "30"))
 summarize_limiter = RateLimiter([(SUMMARIZE_PER_HOUR, 3600), (SUMMARIZE_PER_DAY, 86400)])
 device_limiter = RateLimiter([(30, 3600)])
 translate_limiter = RateLimiter([(SUMMARIZE_PER_HOUR * 3, 3600), (SUMMARIZE_PER_DAY * 3, 86400)])
+document_limiter = RateLimiter([(max(2, SUMMARIZE_PER_HOUR // 2), 3600), (max(4, SUMMARIZE_PER_DAY // 2), 86400)])
 image_limiter = RateLimiter([(SUMMARIZE_PER_HOUR, 3600), (SUMMARIZE_PER_DAY, 86400)])
 studio_limiter = RateLimiter([(SUMMARIZE_PER_HOUR * 3, 3600), (SUMMARIZE_PER_DAY * 3, 86400)])
 
@@ -65,7 +67,7 @@ BILLING = (
 )
 checkout_limiter = RateLimiter([(5, 3600)])
 
-app = FastAPI(title="PROJECT-ATLAS API", version="0.6.0")
+app = FastAPI(title="PROJECT-ATLAS API", version="0.7.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -120,6 +122,12 @@ class TranslateRequest(BaseModel):
 
 class ImageTranslateRequest(BaseModel):
     image: str = Field(min_length=100, max_length=2_100_000)  # base64 of a JPEG/PNG/WebP, max ~1.5 MB decoded
+    target: str = "en"
+
+
+class DocumentTranslateRequest(BaseModel):
+    pdf: Optional[str] = Field(default=None, max_length=4_100_000)  # base64, max 3 MB decoded
+    text: Optional[str] = Field(default=None, max_length=ai.DOC_TEXT_MAX)
     target: str = "en"
 
 
@@ -179,6 +187,23 @@ async def translate_image(body: ImageTranslateRequest, authorization: str = Head
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     return {"original": original, "translation": translation}
+
+
+@app.post("/translate-document")
+async def translate_document(body: DocumentTranslateRequest, authorization: str = Header(default=""), user=Depends(current_user)):
+    if bool(body.pdf) == bool(body.text and body.text.strip()):
+        raise HTTPException(status_code=422, detail="Send either a PDF or text")
+    try:
+        prompt = ai.document_prompt(body.target, bool(body.pdf))
+        attachment = ai.decode_pdf(body.pdf) if body.pdf else None
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    if attachment is None:
+        prompt += "\n<<<TEXT\n" + body.text + "\nTEXT>>>"
+    raw = (await run_ai(prompt, document_limiter, user, authorization, attachment)).strip()
+    if not raw or raw.upper().startswith("NO_TEXT"):
+        raise HTTPException(status_code=422, detail="No readable text was found in the document")
+    return {"translation": raw}
 
 
 @app.post("/studio")

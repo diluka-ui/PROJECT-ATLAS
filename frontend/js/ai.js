@@ -87,6 +87,43 @@ function initAi() {
   });
   $("tr-img-copy").addEventListener("click", () => copyText($("tr-img-out").textContent));
 
+  $("tr-doc-go").addEventListener("click", async () => {
+    const f = $("tr-doc").files[0];
+    if (!f) return notice(t("trDocPick"));
+    const out = $("tr-doc-out");
+    ["tr-doc-copy", "tr-doc-docx", "tr-doc-pdf"].forEach((id) => $(id).classList.add("hidden"));
+    $("tr-doc-go").disabled = true;
+    out.classList.remove("hidden");
+    out.textContent = t("aiBusy");
+    try {
+      const body = { target: $("tr-target").value };
+      const name = f.name.toLowerCase();
+      if (name.endsWith(".pdf") || f.type === "application/pdf") {
+        if (f.size > 3000000) throw new Error(t("trDocBig"));
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        let s = "";
+        for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        body.pdf = btoa(s);
+      } else if (name.endsWith(".docx")) {
+        try { body.text = await Docx.extractText(await f.arrayBuffer()); } catch (e) { throw new Error(t("trDocBad")); }
+      } else if (name.endsWith(".txt") || f.type === "text/plain") {
+        body.text = await f.text();
+      } else throw new Error(t("trDocBad"));
+      if (body.text !== undefined) {
+        body.text = body.text.trim();
+        if (!body.text) throw new Error(t("trDocEmpty"));
+        if (body.text.length > 20000) throw new Error(t("trDocLong"));
+      }
+      const r = await callAi("/translate-document", body);
+      out.textContent = r.translation;
+      ["tr-doc-copy", "tr-doc-docx", "tr-doc-pdf"].forEach((id) => $(id).classList.remove("hidden"));
+    } catch (e) { out.textContent = t("aiFail") + errText(e); }
+    finally { $("tr-doc-go").disabled = false; }
+  });
+  $("tr-doc-copy").addEventListener("click", () => copyText($("tr-doc-out").textContent));
+  $("tr-doc-docx").addEventListener("click", () => Docx.downloadDocx("atlas-translation-" + new Date().toISOString().slice(0, 10) + ".docx", "", $("tr-doc-out").textContent));
+  $("tr-doc-pdf").addEventListener("click", () => Docx.printPdf("PROJECT-ATLAS Translation", $("tr-doc-out").textContent));
+
   $("st-go").addEventListener("click", async () => {
     const text = $("st-input").value.trim();
     if (!text) return;

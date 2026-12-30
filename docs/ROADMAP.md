@@ -47,7 +47,7 @@ Password reset by email code: Implemented + Tested + Deployed.
 ### Phase C: AI-powered services (Gemini via backend)
 | Item | Status |
 |---|---|
-| ATLAS Translate (Sinhala / English / Tamil text) | Implemented, Tested, Deployed (photo text translate Implemented, Tested, Deployed; documents still Planned) |
+| ATLAS Translate (Sinhala / English / Tamil text) | Implemented, Tested, Deployed (photo text translate Tested, Deployed; document translate PDF/.docx/.txt Implemented, awaiting live test) |
 | ATLAS Studio (AI writing, rewrite, proofread, prompts) | Implemented, Tested, Deployed; export to Word (.docx) and PDF Implemented, awaiting live test (presentations still Planned) |
 | ATLAS Automate (scheduled tasks, workflows) | Partly: Reminders implemented; workflows Planned |
 | ATLAS Projects (tasks, progress; team sharing still Planned) | Implemented, Tested, Deployed |

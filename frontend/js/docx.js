@@ -83,6 +83,59 @@ const Docx = (() => {
     document.body.appendChild(f);
   }
 
-  return { build, downloadDocx, printPdf, zip };
+  // ---- Reading text out of a .docx (ZIP + deflate, using the browser's DecompressionStream) ----
+  async function inflateRaw(bytes) {
+    const ds = new DecompressionStream("deflate-raw");
+    const w = ds.writable.getWriter();
+    w.write(bytes); w.close();
+    return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+  }
+
+  async function zipRead(buf, wanted) {
+    const b = new Uint8Array(buf), v = new DataView(buf);
+    let e = -1;
+    for (let i = b.length - 22; i >= Math.max(0, b.length - 65557); i--) { if (v.getUint32(i, true) === 0x06054b50) { e = i; break; } }
+    if (e < 0) throw new Error("Not a Word file");
+    const count = v.getUint16(e + 10, true);
+    let p = v.getUint32(e + 16, true);
+    for (let n = 0; n < count; n++) {
+      if (v.getUint32(p, true) !== 0x02014b50) break;
+      const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true);
+      const nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true);
+      const off = v.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nlen));
+      if (name === wanted) {
+        const lnlen = v.getUint16(off + 26, true), lxlen = v.getUint16(off + 28, true);
+        const start = off + 30 + lnlen + lxlen;
+        const raw = b.subarray(start, start + csize);
+        const out = method === 0 ? raw : method === 8 ? await inflateRaw(raw) : null;
+        if (!out) throw new Error("Unsupported Word file");
+        return new TextDecoder().decode(out);
+      }
+      p += 46 + nlen + xlen + clen;
+    }
+    throw new Error("Not a Word file");
+  }
+
+  function xmlText(s) {
+    return s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+      .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16)))
+      .replace(/&#(\d+);/g, (m, d) => String.fromCodePoint(parseInt(d, 10))).replace(/&amp;/g, "&");
+  }
+
+  // Returns the document's text, one paragraph per line.
+  async function extractText(buf) {
+    const xml = await zipRead(buf, "word/document.xml");
+    const paras = xml.split(/<w:p[ >\/]/).slice(1);
+    return paras.map((p) => {
+      let out = "";
+      const re = /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\s*\/>|<w:br\s*\/>/g;
+      let m;
+      while ((m = re.exec(p))) out += m[1] !== undefined ? xmlText(m[1]) : m[0].startsWith("<w:tab") ? "\t" : "\n";
+      return out;
+    }).join("\n");
+  }
+
+  return { build, downloadDocx, printPdf, zip, extractText };
 })();
 if (typeof module !== "undefined") module.exports = Docx;
